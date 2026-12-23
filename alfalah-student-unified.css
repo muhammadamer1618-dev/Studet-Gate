@@ -1,0 +1,248 @@
+/* ==========================================================================
+   AlFalah Student Gate — Unified Design System (v1)
+   Matches rasededu.online emerald & gold identity across all student subpages.
+   ========================================================================== */
+
+:root {
+  --af-green: #004c3f;
+  --af-green-deep: #00372e;
+  --af-green-mid: #006653;
+  --af-gold: #c9972c;
+  --af-gold-2: #f0cf79;
+  --af-canvas: #f3f7f5;
+  --af-surface: #ffffff;
+  --af-line: #d6e4de;
+  --af-ink: #14362e;
+  --af-muted: #5c7069;
+  --af-bar-h: 56px;
+  color-scheme: light;
+}
+
+@media screen {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body.af-student-subpage {
+    padding-top: var(--af-bar-h) !important;
+    font-family: "Tajawal", "Cairo", "Segoe UI", Tahoma, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :focus-visible {
+    outline: 3px solid rgba(201, 151, 44, 0.48);
+    outline-offset: 2px;
+  }
+
+  #alfalahStudentBar {
+    position: fixed;
+    top: 0;
+    right: 0;
+    left: 0;
+    z-index: 2147481000;
+    height: var(--af-bar-h);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 0 18px;
+    direction: rtl;
+    background: linear-gradient(115deg, #003e33 0%, #005b4a 55%, #004338 100%);
+    border-bottom: 2.5px solid var(--af-gold);
+    box-shadow: 0 4px 18px rgba(0, 42, 34, 0.16);
+    font-family: "Tajawal", "Cairo", Tahoma, Arial, sans-serif;
+    color: #ffffff;
+    box-sizing: border-box;
+  }
+
+  #alfalahStudentBar * {
+    box-sizing: border-box;
+    font-family: inherit;
+  }
+
+  .afs-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    flex: 1 1 0;
+  }
+
+  .afs-start {
+    justify-content: flex-start;
+  }
+
+  .afs-end {
+    justify-content: flex-end;
+  }
+
+  .afs-center {
+    flex: 0 1 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    text-decoration: none !important;
+    color: #ffffff !important;
+    white-space: nowrap;
+  }
+
+  .afs-logo {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: #ffffff;
+    padding: 2px;
+    border: 2px solid var(--af-gold-2);
+    object-fit: contain;
+    flex-shrink: 0;
+  }
+
+  .afs-brand {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.15;
+  }
+
+  .afs-brand strong {
+    font-size: 13.5px;
+    font-weight: 800;
+    color: #ffffff;
+  }
+
+  .afs-brand span {
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--af-gold-2);
+  }
+
+  .afs-btn {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px !important;
+    height: 36px !important;
+    padding: 0 13px !important;
+    border-radius: 10px !important;
+    font-size: 12.5px !important;
+    font-weight: 700 !important;
+    text-decoration: none !important;
+    cursor: pointer !important;
+    white-space: nowrap !important;
+    transition: background-color 0.18s ease, transform 0.18s ease !important;
+  }
+
+  .afs-btn svg {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+  }
+
+  .afs-btn-back {
+    background: rgba(255, 255, 255, 0.14) !important;
+    color: #ffffff !important;
+    border: 1px solid rgba(240, 207, 121, 0.55) !important;
+  }
+
+  .afs-btn-back:hover {
+    background: rgba(255, 255, 255, 0.25) !important;
+    transform: translateY(-1px) !important;
+  }
+
+  .afs-btn-home {
+    background: rgba(255, 255, 255, 0.08) !important;
+    color: #f3f7f5 !important;
+    border: 1px solid rgba(255, 255, 255, 0.25) !important;
+  }
+
+  .afs-btn-home:hover {
+    background: rgba(255, 255, 255, 0.18) !important;
+    transform: translateY(-1px) !important;
+  }
+
+  .afs-btn-logout {
+    background: rgba(180, 35, 24, 0.24) !important;
+    color: #ffdcd8 !important;
+    border: 1px solid rgba(255, 160, 152, 0.48) !important;
+  }
+
+  .afs-btn-logout:hover {
+    background: rgba(180, 35, 24, 0.44) !important;
+    color: #ffffff !important;
+    transform: translateY(-1px) !important;
+  }
+
+  /* When unified bar is active, suppress duplicate floating back/chip elements */
+  body.af-student-subpage #rasedPortalBackLink,
+  body.af-student-subpage #rasedSsoChip {
+    display: none !important;
+  }
+
+  .afs-student-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #f0cf79;
+    max-width: 170px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Consistent emerald/gold headings on subpage headers */
+  body.af-student-subpage > header,
+  body.af-student-subpage > .header,
+  body.af-student-subpage > .topbar {
+    border-bottom: 3px solid var(--af-gold);
+  }
+
+  @media (max-width: 720px) {
+    :root {
+      --af-bar-h: 52px;
+    }
+    #alfalahStudentBar {
+      padding: 0 10px;
+      gap: 6px;
+    }
+    .afs-brand span,
+    .afs-student-pill,
+    .afs-label-long {
+      display: none;
+    }
+    .afs-brand strong {
+      font-size: 12px;
+    }
+    .afs-logo {
+      width: 28px;
+      height: 28px;
+    }
+    .afs-btn {
+      height: 33px !important;
+      padding: 0 9px !important;
+      font-size: 11.5px !important;
+    }
+  }
+
+  @media (max-width: 440px) {
+    .afs-center .afs-brand,
+    .afs-btn-home span {
+      display: none;
+    }
+    .afs-btn-home {
+      width: 34px !important;
+      padding: 0 !important;
+    }
+  }
+}
+
+@media print {
+  #alfalahStudentBar,
+  #rasedPortalBackLink,
+  #rasedSsoChip {
+    display: none !important;
+  }
+  body.af-student-subpage {
+    padding-top: 0 !important;
+  }
+}
