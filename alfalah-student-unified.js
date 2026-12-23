@@ -114,6 +114,23 @@
 
     document.body.prepend(bar);
     document.body.classList.add("af-student-subpage");
+
+    if (!document.getElementById("afSchoolsUmbrellaFoot")) {
+      const foot = document.createElement("div");
+      foot.id = "afSchoolsUmbrellaFoot";
+      foot.setAttribute("dir", "rtl");
+      foot.style.cssText = "text-align:center;padding:12px 14px 18px;font:700 12px Tajawal,Tahoma,Arial,sans-serif;";
+      foot.innerHTML =
+        '<a href="https://schoolsedu.web.app" target="_blank" rel="noopener noreferrer" ' +
+        'style="display:inline-flex;align-items:center;gap:5px;padding:4px 12px;border-radius:999px;' +
+        'border:1px solid rgba(201,151,44,.5);background:rgba(255,255,255,.94);color:#004c3f;' +
+        'text-decoration:none;box-shadow:0 2px 8px rgba(0,42,34,.08);">' +
+        'إحدى بوابات منصة <strong dir="ltr" style="color:#006653">schools</strong> التعليمية</a>';
+      const style = document.createElement("style");
+      style.textContent = "@media print{#afSchoolsUmbrellaFoot{display:none!important}}";
+      document.head.appendChild(style);
+      document.body.appendChild(foot);
+    }
   }
 
   if (document.readyState === "loading") {
