@@ -54,7 +54,7 @@ button,input,select{font-family:inherit}
 
 /* Search & Grade Browser */
 .search{padding:22px 22px 24px}
-.search-grid{display:grid;grid-template-columns:minmax(260px,420px) 1fr;gap:18px;align-items:stretch}
+.search-grid{display:grid;grid-template-columns:minmax(260px,480px);justify-content:center;gap:18px}
 .search-box{background:linear-gradient(160deg,#fbfdfc,#f2f7f4);border:1.5px solid var(--border);border-top:4px solid var(--gold);border-radius:18px;padding:18px;display:flex;flex-direction:column;justify-content:center}
 .search-box h2{margin:0 0 6px;font-size:16.5px;font-weight:900;color:var(--green-deep)}
 .search-box p{margin:0 0 12px;font-size:12px;color:var(--muted);line-height:1.6}
@@ -69,7 +69,6 @@ button,input,select{font-family:inherit}
 .message.error{background:#fff1f1;color:var(--danger);border:1px solid #f4c6c6}
 .message.info{background:var(--gold-soft);color:#755209;border:1px solid #e6d19a}
 
-.browse-box{background:#fff;border:1.5px solid var(--border);border-top:4px solid var(--green);border-radius:18px;padding:16px 18px}
 .browse-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap}
 .browse-head h2{margin:0;font-size:15.5px;font-weight:900;color:var(--green-deep)}
 .browse-badge{font-size:11px;font-weight:800;padding:3px 10px;border-radius:999px;background:var(--gold-soft);color:#7c5607;border:1px solid #e8d294}
@@ -92,7 +91,7 @@ button,input,select{font-family:inherit}
 /* Quick Switcher Bar inside Content */
 .content{display:none;padding:18px 22px 22px}
 .content.show{display:block}
-.switcher-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px;padding:10px 12px;background:#f7faf8;border:1px solid var(--border);border-radius:14px}
+.switcher-bar{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;padding:10px 12px;background:#f7faf8;border:1px solid var(--border);border-radius:14px}
 .switcher-select-wrap{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .switcher-select-wrap label{font-size:12px;font-weight:800;color:var(--green-deep)}
 .grade-select{height:36px;border-radius:9px;border:1.5px solid #bfd1ca;background:#fff;padding:0 10px;font-size:12.5px;font-weight:800;color:var(--green-deep);outline:none}
@@ -283,7 +282,6 @@ button,input,select{font-family:inherit}
         </div>
       </div>
       <div class="header-actions">
-        <button class="btn btn-glass" type="button" onclick="openBrowseHome()">جميع الصفوف</button>
         <button class="btn btn-light" type="button" onclick="newSearch()">بحث جديد</button>
         <button class="btn btn-gold" type="button" onclick="printSchedule()">طباعة أبيض وأسود</button>
       </div>
@@ -300,14 +298,6 @@ button,input,select{font-family:inherit}
           <button id="searchBtn" class="searchbtn" type="button" onclick="searchStudent()">عرض جدول الاختبارات</button>
           <div id="message" class="message"></div>
         </div>
-
-        <div class="browse-box">
-          <div class="browse-head">
-            <h2>أو اختر الصف مباشرة</h2>
-            <span class="browse-badge">12 صفًا دراسيًا معتمدًا</span>
-          </div>
-          <div id="gradeBrowser"></div>
-        </div>
       </div>
     </section>
 
@@ -321,10 +311,6 @@ button,input,select{font-family:inherit}
     <!-- Schedule View -->
     <section id="content" class="content">
       <div class="switcher-bar no-print">
-        <div class="switcher-select-wrap">
-          <label for="gradeSelect">الصف المعروض:</label>
-          <select id="gradeSelect" class="grade-select" onchange="selectScheduleById(this.value, true)"></select>
-        </div>
         <div class="tool-btns">
           <button class="btn btn-green" type="button" id="pdfBtn" onclick="downloadSchedulePdf()">📄 حفظ PDF ملوّن</button>
           <button class="btn btn-outline" type="button" onclick="printSchedule()">🖨️ طباعة B&amp;W</button>
@@ -431,29 +417,6 @@ function gradesMatch(s,g,ps){
 }
 function sectionsMatch(a,b){return normSection(a)===normSection(b)}
 
-function buildGradeBrowser(){
-  const groups = [
-    { key:"primary", label:"المرحلة الابتدائية (1 – 6)" },
-    { key:"middle", label:"المرحلة المتوسطة (1 – 3)" },
-    { key:"secondary", label:"المرحلة الثانوية — مسارات (1 – 3)" }
-  ];
-  const el = document.getElementById("gradeBrowser");
-  if(el){
-    el.innerHTML = groups.map(g => {
-      const items = SCHEDULES.filter(s => s.stage === g.key);
-      return `<div class="stage-group">
-        <div class="stage-label">${esc(g.label)}</div>
-        <div class="grade-chips">
-          ${items.map(s => `<button type="button" class="grade-chip" data-sid="${esc(s.id)}" onclick="selectScheduleById('${esc(s.id)}', false)">${esc(s.shortLabel)}</button>`).join("")}
-        </div>
-      </div>`;
-    }).join("");
-  }
-  const sel = document.getElementById("gradeSelect");
-  if(sel){
-    sel.innerHTML = SCHEDULES.map(s => `<option value="${esc(s.id)}">${esc(s.gradeLabel)}${s.track ? " ("+esc(s.track)+")" : ""}</option>`).join("");
-  }
-}
 
 function showMsg(text, type="error"){
   const m = document.getElementById("message");
@@ -718,23 +681,20 @@ function renderOfficialCard(schedule){
   </article>`;
 }
 
-function selectScheduleById(id, fromDropdown){
-  const found = SCHEDULES.find(s => s.id === id);
-  if(!found) return;
-  currentSchedule = found;
-  document.querySelectorAll(".grade-chip").forEach(b => b.classList.toggle("active", b.dataset.sid === id));
-  const sel = document.getElementById("gradeSelect");
-  if(sel && !fromDropdown) sel.value = id;
+function selectScheduleById(id){
+  if(!currentStudent || !currentStudent.grade) return;
+  const allowed = matchScheduleForGrade(currentStudent.grade);
+  if(!allowed || allowed.id !== id) return;
+  currentSchedule = allowed;
   document.getElementById("searchArea").style.display = "none";
   document.getElementById("content").classList.add("show");
-  if(!currentStudent){
-    document.getElementById("studentBar").classList.remove("show");
-  }
-  renderExamHero(found);
-  renderOfficialCard(found);
+  document.getElementById("studentBar").classList.add("show");
+  renderExamHero(allowed);
+  renderOfficialCard(allowed);
 }
 
 function openBrowseHome(){
+  currentSchedule = null;
   document.getElementById("searchArea").style.display = "block";
   document.getElementById("content").classList.remove("show");
   document.getElementById("studentBar").classList.remove("show");
@@ -770,7 +730,7 @@ async function loadActiveSetFromFirestore(){
     if(nextId === BUILTIN_SET_ID){
       SCHEDULES = Array.isArray(window.FINAL_EXAM_SCHEDULES) ? window.FINAL_EXAM_SCHEDULES : [];
       META = { ...(window.FINAL_EXAM_SCHEDULES_META || META) };
-      buildGradeBrowser();
+      
       updateHeaderMeta();
       return BUILTIN_SET_ID;
     }
@@ -807,7 +767,7 @@ async function loadActiveSetFromFirestore(){
       yearHijri: setMeta.yearHijri || "",
       principalName: setMeta.principalName || ""
     };
-    buildGradeBrowser();
+    
     updateHeaderMeta();
     return nextId;
   }catch(e){
@@ -882,7 +842,7 @@ async function searchStudent(){
     }
 
     if(!studentData){
-      showMsg("لم يتم العثور على طالب بهذا الرقم. يمكنك أيضًا اختيار الصف مباشرة من القائمة المقابلة.");
+      showMsg("لم يتم العثور على طالب بهذا الرقم. تأكد من إدخال رقم الهوية صحيحًا.");
       return;
     }
 
@@ -896,13 +856,13 @@ async function searchStudent(){
     if(matched){
       selectScheduleById(matched.id, false);
     }else{
-      showMsg("تم العثور على الطالب لكن لم يتطابق مسمى الصف تلقائيًا — اختر الصف من القائمة المقابلة.", "info");
+      showMsg("تم العثور على الطالب لكن لم يتطابق مسمى الصف مع جدول معتمد حاليًا — تواصل مع إدارة المدرسة.", "info");
       return;
     }
     loadExtraFirestoreSchedules();
   }catch(e){
     console.error(e);
-    showMsg("تعذر الاتصال بقاعدة بيانات الطلاب حاليًا — يمكنك اختيار صف ابنك مباشرة من قائمة الصفوف.");
+    showMsg("تعذر الاتصال بقاعدة بيانات الطلاب حاليًا. حاول مرة أخرى بعد قليل.");
   }finally{
     btn.disabled = false; btn.textContent = "عرض جدول الاختبارات";
   }
@@ -927,7 +887,7 @@ function closePosterModal(){
 /* Print Pure B&W */
 function printSchedule(){
   if(!currentSchedule){
-    showMsg("اختر الصف أولاً ثم اضغط طباعة.");
+    showMsg("ابحث برقم هوية الطالب أولاً ثم اضغط طباعة.");
     return;
   }
   window.print();
@@ -1042,11 +1002,7 @@ function downloadCalendarIcs(){
 }
 
 /* Init */
-buildGradeBrowser();
-loadActiveSetFromFirestore().then(() => {
-  const gp = new URLSearchParams(location.search).get("grade");
-  if(gp && SCHEDULES.some(s => s.id === gp)) selectScheduleById(gp, false);
-});
+loadActiveSetFromFirestore();
 document.getElementById("identityInput").addEventListener("keydown", e => { if(e.key === "Enter") searchStudent(); });
 
 
@@ -1056,7 +1012,6 @@ document.getElementById("identityInput").addEventListener("keydown", e => { if(e
 <script>
 (function(){
   try{
-    if(new URLSearchParams(location.search).get("grade")) return;
     const raw=localStorage.getItem("rased.student.session.v1");
     if(!raw) return;
     const s=JSON.parse(raw);

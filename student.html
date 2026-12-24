@@ -274,7 +274,7 @@ function buildUnifiedExamTableHtml(official, customMeta){
  const posterSrc=official.posterDataUrl||official.posterUrl||"";
  const header=`<div style="background:#f3faf7;border:1.5px solid #004c3f;border-radius:12px;padding:10px 12px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
    <div><strong style="color:#00332b;font-size:14px">📅 ${escapeHtml(meta.title||"جدول الاختبارات")} ${meta.yearHijri?"("+escapeHtml(meta.yearHijri)+")":""} — ${escapeHtml(official.gradeLabel||"")}</strong><div style="font-size:12px;color:#4a635b;margin-top:2px">${official.attendanceTime?"حضور الطالب: "+escapeHtml(official.attendanceTime)+" · ":""}${official.busTime?"النقل: "+escapeHtml(official.busTime)+" · ":""}${official.examStartTime?"بداية الاختبار: "+escapeHtml(official.examStartTime):""}</div></div>
-   <a href="exam-schedule.html?grade=${encodeURIComponent(official.id)}&v=20261224-3" style="background:#004c3f;color:#fff;text-decoration:none;padding:7px 12px;border-radius:9px;font-weight:800;font-size:12px;white-space:nowrap">📄 فتح كامل + PDF وطباعة</a>
+   <a href="exam-schedule.html?v=20261224-4" style="background:#004c3f;color:#fff;text-decoration:none;padding:7px 12px;border-radius:9px;font-weight:800;font-size:12px;white-space:nowrap">📄 فتح كامل + PDF وطباعة</a>
  </div>`;
  if(!exams.length && posterSrc){
    return header+`<div style="text-align:center"><img src="${escapeHtml(posterSrc)}" alt="${escapeHtml(official.gradeLabel||"")}" style="max-width:100%;height:auto;border-radius:12px;border:1px solid #cbd9d3"></div>`;
