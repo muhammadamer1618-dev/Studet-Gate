@@ -370,8 +370,10 @@ try{
   db=firebase.firestore();
 }catch(e){console.warn("[ExamSchedule] Firebase init skipped:",e);}
 
-const SCHEDULES = Array.isArray(window.FINAL_EXAM_SCHEDULES) ? window.FINAL_EXAM_SCHEDULES : [];
-const META = window.FINAL_EXAM_SCHEDULES_META || { title:"جدول اختبار نهاية الفصل الدراسي الأول", yearHijri:"1448 هـ" };
+let SCHEDULES = Array.isArray(window.FINAL_EXAM_SCHEDULES) ? window.FINAL_EXAM_SCHEDULES : [];
+let META = { ...(window.FINAL_EXAM_SCHEDULES_META || { title:"جدول اختبار نهاية الفصل الدراسي الأول", yearHijri:"1448 هـ" }) };
+const BUILTIN_SET_ID = "builtin-final-1448";
+let ACTIVE_SET_ID = BUILTIN_SET_ID;
 
 let currentStudent = null;
 let currentSchedule = null;
@@ -592,7 +594,31 @@ function renderOfficialCard(schedule){
     return start && start.getTime() > now.getTime();
   });
 
-  const rowsHtml = schedule.exams.map((e, i) => {
+  const hasRows = Array.isArray(schedule.exams) && schedule.exams.length > 0;
+  const posterSrc = schedule.posterDataUrl || schedule.posterUrl || "";
+  if(!hasRows && posterSrc){
+    wrap.innerHTML = `<article class="report-card" id="officialReportCard">
+      <div class="rc-header">
+        <div class="rc-right">الإدارة العامة للتعليم بالمنطقة الشرقية<br>مكتب التعليم بغرب الدمام<br>${esc(schedule.schoolTitle || "مدارس الفلاح الأهلية")}</div>
+        <div class="rc-center">
+          <img src="logo.jpeg" class="rc-logo" alt="شعار مدارس الفلاح">
+          <h2 class="rc-doc-title">${esc(META.title)}</h2>
+          <p class="rc-doc-sub">${esc(META.termLabel || "")} ${esc(META.yearHijri || "")}</p>
+        </div>
+        <div class="rc-left">المملكة العربية السعودية<br>وزارة التعليم<br>${esc(schedule.stageLabel || "")}</div>
+      </div>
+      <div class="rc-grade-banner"><strong>${esc(schedule.gradeLabel)}</strong>${schedule.track ? `<small>${esc(schedule.track)}</small>` : ""}</div>
+      <div style="text-align:center;margin:10px 0 12px">
+        <img src="${esc(posterSrc)}" alt="${esc(schedule.gradeLabel)}" style="max-width:100%;height:auto;border-radius:12px;border:1.5px solid #cbd9d3;box-shadow:0 8px 24px rgba(0,0,0,.08)">
+      </div>
+      <div class="rc-sign">
+        <div class="principal"><span style="color:#566e67;font-weight:700">يعتمد، مدير المدرسة: </span><strong>${esc(schedule.principalName || "")}</strong></div>
+      </div>
+      <div class="rc-credit">بوابة ولي الأمر · نظام راصد · مدارس الفلاح الأهلية · <strong>تصميم محمد عامر أحمد</strong></div>
+    </article>`;
+    return;
+  }
+  const rowsHtml = (schedule.exams || []).map((e, i) => {
     const st = getExamState(e, nextIdx, i);
     const isP2 = e.period === "الثانية";
     return `<tr class="row-${st.key}">
@@ -722,72 +748,105 @@ function newSearch(){
   openBrowseHome();
 }
 
-let displaySettings = { showOfficialFinal: true, showLegacyCustom: false };
-let displaySettingsLoaded = false;
-
-async function fetchDisplaySettings(){
-  if(displaySettingsLoaded) return displaySettings;
-  displaySettingsLoaded = true;
-  if(!db) return displaySettings;
+let activeSetLoaded = false;
+async function loadActiveSetFromFirestore(){
+  if(activeSetLoaded) return ACTIVE_SET_ID;
+  activeSetLoaded = true;
+  if(!db) return ACTIVE_SET_ID;
   try{
     const doc = await db.collection("systemSettings").doc("examScheduleDisplay").get();
-    if(doc.exists){
-      const d = doc.data() || {};
-      displaySettings = {
-        showOfficialFinal: d.showOfficialFinal !== false,
-        showLegacyCustom: d.showLegacyCustom === true
-      };
+    if(!doc.exists){ return BUILTIN_SET_ID; }
+    const d = doc.data() || {};
+    const nextId = typeof d.activeSetId === "string" && d.activeSetId.trim()
+      ? d.activeSetId.trim()
+      : (d.showOfficialFinal === false ? "none" : BUILTIN_SET_ID);
+    ACTIVE_SET_ID = nextId;
+
+    if(nextId === "none"){
+      SCHEDULES = [];
+      renderHiddenNotice();
+      return "none";
     }
+    if(nextId === BUILTIN_SET_ID){
+      SCHEDULES = Array.isArray(window.FINAL_EXAM_SCHEDULES) ? window.FINAL_EXAM_SCHEDULES : [];
+      META = { ...(window.FINAL_EXAM_SCHEDULES_META || META) };
+      buildGradeBrowser();
+      updateHeaderMeta();
+      return BUILTIN_SET_ID;
+    }
+
+    // Load dynamic v2 Schedule Set from Firestore
+    const [setDoc, gradeSnap] = await Promise.all([
+      db.collection("examSchedules").doc(nextId).get(),
+      db.collection("examSchedules").where("setId", "==", nextId).get()
+    ]);
+    if(!setDoc.exists){
+      SCHEDULES = [];
+      renderHiddenNotice();
+      return "none";
+    }
+    const setMeta = setDoc.data() || {};
+    const dynamicGrades = [];
+    gradeSnap.forEach(gd => {
+      const g = gd.data() || {};
+      if(g.schemaVersion === 2 && g.kind === "scheduleGrade"){
+        dynamicGrades.push({
+          ...g,
+          id: g.gradeId || gd.id,
+          exams: Array.isArray(g.exams) ? g.exams : [],
+          instructions: Array.isArray(g.instructions) ? g.instructions : []
+        });
+      }
+    });
+    const stageOrder = { primary: 1, middle: 2, secondary: 3 };
+    dynamicGrades.sort((a,b) => (stageOrder[a.stage]||9)-(stageOrder[b.stage]||9) || (a.gradeNum||0)-(b.gradeNum||0));
+    SCHEDULES = dynamicGrades;
+    META = {
+      title: setMeta.title || "جدول الاختبارات",
+      termLabel: setMeta.termLabel || "",
+      yearHijri: setMeta.yearHijri || "",
+      principalName: setMeta.principalName || ""
+    };
+    buildGradeBrowser();
+    updateHeaderMeta();
+    return nextId;
   }catch(e){
-    console.warn("[ExamSchedule] Using default display settings:", e?.message || e);
+    console.warn("[ExamSchedule] Using built-in official set:", e?.message || e);
+    return BUILTIN_SET_ID;
   }
-  return displaySettings;
+}
+
+function updateHeaderMeta(){
+  const sub = document.querySelector(".header .sub");
+  if(sub) sub.textContent = `مدارس الفلاح الأهلية · ${META.title}${META.yearHijri ? " · " + META.yearHijri : ""}`;
+  const badge = document.querySelector(".browse-badge");
+  if(badge) badge.textContent = `${SCHEDULES.length} صفوف معتمدة`;
+}
+
+function renderHiddenNotice(){
+  document.getElementById("searchArea").style.display = "none";
+  document.getElementById("studentBar").classList.remove("show");
+  document.getElementById("content").classList.add("show");
+  const switcher = document.querySelector(".switcher-bar");
+  if(switcher) switcher.style.display = "none";
+  const hero = document.getElementById("examHero");
+  if(hero) hero.style.display = "none";
+  const wrap = document.getElementById("officialReportWrap");
+  if(wrap) wrap.innerHTML = `<div style="text-align:center;padding:42px 20px;background:#f7faf8;border:1.5px solid #d5e2dd;border-top:4px solid #c9972c;border-radius:18px;color:#12332c"><div style="font-size:34px;margin-bottom:8px">🗓️</div><strong style="display:block;font-size:17px;margin-bottom:6px">لا يوجد جدول اختبارات منشور حاليًا</strong><small style="color:#566e67;font-size:13px">ستقوم إدارة المدرسة بنشر الجدول القادم هنا فور اعتماده.</small></div>`;
+  const extra = document.getElementById("extraSchedulesArea");
+  if(extra) extra.innerHTML = "";
 }
 
 async function loadExtraFirestoreSchedules(){
+  // All legacy old schedules are retired — only the active v2 set controls display!
   const extraEl = document.getElementById("extraSchedulesArea");
-  extraEl.innerHTML = "";
-  const cfg = await fetchDisplaySettings();
-  const reportWrap = document.getElementById("officialReportWrap");
-  const hero = document.getElementById("examHero");
-  const switcher = document.querySelector(".switcher-bar");
-  if(cfg.showOfficialFinal === false){
-    if(reportWrap) reportWrap.innerHTML = "";
-    if(hero) hero.style.display = "none";
-    if(switcher) switcher.style.display = "none";
-    if(!cfg.showLegacyCustom){
-      extraEl.innerHTML = `<div style="text-align:center;padding:34px 18px;background:#f7faf8;border:1.5px solid #d5e2dd;border-radius:16px;color:#3d5750;font-weight:800">لا يوجد جدول اختبارات منشور حاليًا من إدارة المدرسة.</div>`;
-      return;
-    }
-  }else{
-    if(switcher) switcher.style.display = "";
-  }
-  if(!cfg.showLegacyCustom) return;
-  if(!db || !currentStudent || !currentStudent.grade) return;
-  try{
-    const snap = await db.collection("examSchedules").get();
-    const list = [];
-    snap.forEach(doc => {
-      const sch = doc.data() || {};
-      if(sch.visibleToParent === false) return;
-      const days = Array.isArray(sch.days) ? sch.days : [];
-      days.forEach(d => {
-        if(gradesMatch(currentStudent.grade, d.grade, d.grade) && (!currentStudent.section || !d.section || sectionsMatch(currentStudent.section, d.section))){
-          list.push({ name: sch.name || "جدول اختبارات", subject: d.subjectName || d.subject || "-", day: d.day || "-", date: d.date || "-" });
-        }
-      });
-    });
-    if(!list.length) return;
-    const rows = list.map((x,i) => `<tr><td><span class="exam-no">${i+1}</span></td><td class="day-txt">${esc(x.day)}</td><td><bdi dir="ltr">${esc(x.date)}</bdi></td><td class="subject-txt">${esc(x.subject)}</td><td>${esc(x.name)}</td></tr>`).join("");
-    extraEl.innerHTML = `<h3 class="extra-title">جداول الاختبارات المفعّلة من إدارة المدرسة</h3>
-      <div class="table-wrap"><table class="schedule"><thead><tr><th>م</th><th>اليوم</th><th>التاريخ</th><th>المادة</th><th>الجدول</th></tr></thead><tbody>${rows}</tbody></table></div>`;
-  }catch(e){
-    console.warn("[ExamSchedule] Extra Firestore schedules unavailable (using official static schedules):", e?.message || e);
-  }
+  if(extraEl) extraEl.innerHTML = "";
 }
 
 async function searchStudent(){
   hideMsg();
+  const _act = await loadActiveSetFromFirestore();
+  if(_act === "none") return;
   const id = cleanDigits(document.getElementById("identityInput").value);
   if(!id){ showMsg("فضلاً أدخل رقم هوية الطالب (أرقام فقط)."); return; }
 
@@ -853,9 +912,11 @@ async function searchStudent(){
 function openPosterModal(){
   if(!currentSchedule) return;
   document.getElementById("posterModalTitle").textContent = `البطاقة الرسمية · ${currentSchedule.gradeLabel}`;
-  document.getElementById("posterModalImg").src = currentSchedule.posterUrl;
+  const pSrc = currentSchedule.posterDataUrl || currentSchedule.posterUrl || "";
+  if(!pSrc){ alert("لا توجد صورة بوستر مرفوعة لهذا الصف."); return; }
+  document.getElementById("posterModalImg").src = pSrc;
   const dl = document.getElementById("posterDownloadLink");
-  dl.href = currentSchedule.posterUrl;
+  dl.href = pSrc;
   dl.download = `جدول-اختبارات-${currentSchedule.id}.jpeg`;
   document.getElementById("posterModal").classList.add("open");
 }
@@ -982,15 +1043,13 @@ function downloadCalendarIcs(){
 
 /* Init */
 buildGradeBrowser();
+loadActiveSetFromFirestore().then(() => {
+  const gp = new URLSearchParams(location.search).get("grade");
+  if(gp && SCHEDULES.some(s => s.id === gp)) selectScheduleById(gp, false);
+});
 document.getElementById("identityInput").addEventListener("keydown", e => { if(e.key === "Enter") searchStudent(); });
 
-// Optional URL query ?grade=g1-primary for direct sharing links!
-(function(){
-  const gp = new URLSearchParams(location.search).get("grade");
-  if(gp && SCHEDULES.some(s => s.id === gp)){
-    selectScheduleById(gp, false);
-  }
-})();
+
 </script>
 
 <script src="rased-student-sso.js?v=20261127-logout-1"></script>

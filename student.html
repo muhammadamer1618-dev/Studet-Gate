@@ -8,7 +8,7 @@
 
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="final-exam-schedules-data.js?v=20261224-2"></script>
+<script src="final-exam-schedules-data.js?v=20261224-3"></script>
 
 <style>
 
@@ -231,17 +231,30 @@ function examSectionMatch(studentSection, scheduleSection){
  if(a===b) return true;
  return a.replace(/^الفصل\s*/,"")===b.replace(/^الفصل\s*/,"");
 }
-async function getExamScheduleDisplayCfg(){
- const def={showOfficialFinal:true,showLegacyCustom:false};
+async function getActiveExamSetData(){
+ const BUILTIN_ID="builtin-final-1448";
  try{
    const doc=await db.collection("systemSettings").doc("examScheduleDisplay").get();
-   if(!doc.exists)return def;
+   if(!doc.exists)return {mode:"builtin",meta:window.FINAL_EXAM_SCHEDULES_META||{},grades:window.FINAL_EXAM_SCHEDULES||[]};
    const d=doc.data()||{};
-   return {showOfficialFinal:d.showOfficialFinal!==false,showLegacyCustom:d.showLegacyCustom===true};
- }catch{return def;}
+   const act=typeof d.activeSetId==="string"&&d.activeSetId.trim()?d.activeSetId.trim():(d.showOfficialFinal===false?"none":BUILTIN_ID);
+   if(act==="none")return {mode:"none",meta:{},grades:[]};
+   if(act===BUILTIN_ID)return {mode:"builtin",meta:window.FINAL_EXAM_SCHEDULES_META||{},grades:window.FINAL_EXAM_SCHEDULES||[]};
+   const [setDoc,gSnap]=await Promise.all([
+     db.collection("examSchedules").doc(act).get(),
+     db.collection("examSchedules").where("setId","==",act).get()
+   ]);
+   if(!setDoc.exists)return {mode:"none",meta:{},grades:[]};
+   const sm=setDoc.data()||{};
+   const gs=[];
+   gSnap.forEach(x=>{const g=x.data()||{};if(g.schemaVersion===2&&g.kind==="scheduleGrade")gs.push({...g,id:g.gradeId||x.id});});
+   return {mode:"custom",meta:{title:sm.title||"جدول الاختبارات",termLabel:sm.termLabel||"",yearHijri:sm.yearHijri||""},grades:gs};
+ }catch{
+   return {mode:"builtin",meta:window.FINAL_EXAM_SCHEDULES_META||{},grades:window.FINAL_EXAM_SCHEDULES||[]};
+ }
 }
-function matchOfficialFinalForStudent(rawGrade){
- const all=Array.isArray(window.FINAL_EXAM_SCHEDULES)?window.FINAL_EXAM_SCHEDULES:[];
+function matchOfficialFinalForStudent(rawGrade, customList){
+ const all=Array.isArray(customList)?customList:(Array.isArray(window.FINAL_EXAM_SCHEDULES)?window.FINAL_EXAM_SCHEDULES:[]);
  if(!all.length||!rawGrade)return null;
  const t=examNorm(rawGrade).replace(/[٠-٩]/g,c=>"٠١٢٣٤٥٦٧٨٩".indexOf(c));
  const st=t.includes("ابتد")?"primary":t.includes("متوسط")?"middle":(t.includes("ثانوي")||t.includes("مسار"))?"secondary":"";
@@ -254,54 +267,33 @@ function matchOfficialFinalForStudent(rawGrade){
  if(gn>=4&&gn<=6)return all.find(s=>s.stage==="primary"&&s.gradeNum===gn)||null;
  return null;
 }
-function buildUnifiedExamTableHtml(official, legacyList){
- let html="";
- if(official){
-   const meta=window.FINAL_EXAM_SCHEDULES_META||{title:"جدول اختبار نهاية الفصل الدراسي الأول",yearHijri:"1448 هـ"};
-   const rows=(official.exams||[]).map((e,i)=>`<tr>
-     <td>${i+1}</td>
-     <td class="subject-name">${escapeHtml(e.subject).replace(/(\d+-\d+)/g,'<bdi dir="ltr">$1</bdi>')}</td>
-     <td>${escapeHtml(e.period)}</td>
-     <td>${escapeHtml(e.day)}</td>
-     <td><bdi dir="ltr">${escapeHtml(e.hijriDate.split("-").reverse().join("/"))}</bdi> هـ<br><small style="color:#64748b"><bdi dir="ltr">${escapeHtml(e.date.split("-").reverse().join("/"))}</bdi> م</small></td>
-     <td><bdi dir="ltr">${escapeHtml(e.from)} – ${escapeHtml(e.to)}</bdi></td>
-   </tr>`).join("");
-   html+=`<div style="background:#f3faf7;border:1.5px solid #004c3f;border-radius:12px;padding:10px 12px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
-     <div><strong style="color:#00332b;font-size:14px">📅 ${escapeHtml(meta.title)} (${escapeHtml(meta.yearHijri)}) — ${escapeHtml(official.gradeLabel)}</strong><div style="font-size:12px;color:#4a635b;margin-top:2px">حضور الطالب: ${escapeHtml(official.attendanceTime)} · النقل: ${escapeHtml(official.busTime)} · بداية الاختبار: ${escapeHtml(official.examStartTime)}</div></div>
-     <a href="exam-schedule.html?grade=${encodeURIComponent(official.id)}&v=20261224-2" style="background:#004c3f;color:#fff;text-decoration:none;padding:7px 12px;border-radius:9px;font-weight:800;font-size:12px;white-space:nowrap">📄 فتح كامل + PDF وطباعة</a>
-   </div>
-   <div class="parent-schedule-table-wrap"><table class="parent-exam-table"><thead><tr><th>#</th><th>المادة</th><th>الفترة</th><th>اليوم</th><th>التاريخ</th><th>الوقت</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+function buildUnifiedExamTableHtml(official, customMeta){
+ if(!official)return "<div class=\"parent-empty\">لا يوجد جدول اختبارات منشور حاليًا لهذا الصف.</div>";
+ const meta=customMeta||window.FINAL_EXAM_SCHEDULES_META||{title:"جدول اختبار نهاية الفصل الدراسي الأول",yearHijri:"1448 هـ"};
+ const exams=Array.isArray(official.exams)?official.exams:[];
+ const posterSrc=official.posterDataUrl||official.posterUrl||"";
+ const header=`<div style="background:#f3faf7;border:1.5px solid #004c3f;border-radius:12px;padding:10px 12px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+   <div><strong style="color:#00332b;font-size:14px">📅 ${escapeHtml(meta.title||"جدول الاختبارات")} ${meta.yearHijri?"("+escapeHtml(meta.yearHijri)+")":""} — ${escapeHtml(official.gradeLabel||"")}</strong><div style="font-size:12px;color:#4a635b;margin-top:2px">${official.attendanceTime?"حضور الطالب: "+escapeHtml(official.attendanceTime)+" · ":""}${official.busTime?"النقل: "+escapeHtml(official.busTime)+" · ":""}${official.examStartTime?"بداية الاختبار: "+escapeHtml(official.examStartTime):""}</div></div>
+   <a href="exam-schedule.html?grade=${encodeURIComponent(official.id)}&v=20261224-3" style="background:#004c3f;color:#fff;text-decoration:none;padding:7px 12px;border-radius:9px;font-weight:800;font-size:12px;white-space:nowrap">📄 فتح كامل + PDF وطباعة</a>
+ </div>`;
+ if(!exams.length && posterSrc){
+   return header+`<div style="text-align:center"><img src="${escapeHtml(posterSrc)}" alt="${escapeHtml(official.gradeLabel||"")}" style="max-width:100%;height:auto;border-radius:12px;border:1px solid #cbd9d3"></div>`;
  }
- if(legacyList && legacyList.length){
-   const rows=legacyList.map((x,i)=>`<tr><td>${i+1}</td><td class="subject-name">${escapeHtml(x.subjectName||"-")}</td><td>${escapeHtml(x.scheduleName||"-")}</td><td>${escapeHtml(x.day||"-")}</td><td>${escapeHtml(x.date||"-")}</td></tr>`).join("");
-   html+=`<div style="margin-top:${official?"14px":"0"}"><strong style="display:block;margin-bottom:6px;color:#0f3d3e;font-size:13px">جداول الاختبارات المفعّلة من الإدارة</strong><div class="parent-schedule-table-wrap"><table class="parent-exam-table"><thead><tr><th>#</th><th>المادة</th><th>اسم الجدول</th><th>اليوم</th><th>التاريخ</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
- }
- return html||'<div class="parent-empty">لا توجد اختبارات معلنة حاليًا لهذا الصف والشعبة.</div>';
+ const rows=exams.map((e,i)=>`<tr>
+   <td>${i+1}</td>
+   <td class="subject-name">${escapeHtml(e.subject||"-").replace(/(\d+-\d+)/g,"<bdi dir=\"ltr\">$1</bdi>")}</td>
+   <td>${escapeHtml(e.period||"الأولى")}</td>
+   <td>${escapeHtml(e.day||"-")}</td>
+   <td>${e.hijriDate?`<bdi dir="ltr">${escapeHtml(e.hijriDate.split("-").reverse().join("/"))}</bdi> هـ<br>`:""}<small style="color:#64748b"><bdi dir="ltr">${escapeHtml(String(e.date||"-").split("-").reverse().join("/"))}</bdi></small></td>
+   <td><bdi dir="ltr">${escapeHtml(e.from||"")} ${e.to?"– "+escapeHtml(e.to):""}</bdi></td>
+ </tr>`).join("");
+ return header+`<div class="parent-schedule-table-wrap"><table class="parent-exam-table"><thead><tr><th>#</th><th>المادة</th><th>الفترة</th><th>اليوم</th><th>التاريخ</th><th>الوقت</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 async function collectExamScheduleHtmlForCurrentStudent(){
- const cfg=await getExamScheduleDisplayCfg();
- const official=cfg.showOfficialFinal!==false?matchOfficialFinalForStudent(currentStudent?.grade):null;
- const list=[];
- if(cfg.showLegacyCustom===true){
-   const snap=await db.collection("examSchedules").get();
-   snap.forEach(doc=>{
-     const schedule=doc.data()||{};
-     if(schedule.visibleToParent===false)return;
-     const days=Array.isArray(schedule.days)?schedule.days:[];
-     days.forEach(day=>{
-       if(examGradeMatch(currentStudent.grade,day.grade)&&(!currentStudent.section||!day.section||examSectionMatch(currentStudent.section,day.section))){
-         list.push({
-           scheduleName:schedule.name||"جدول الاختبارات",
-           subjectName:day.subjectName||day.subject||"-",
-           date:day.date||"-",
-           day:day.day||"-"
-         });
-       }
-     });
-   });
-   list.sort((a,b)=>String(a.date).localeCompare(String(b.date)));
- }
- return buildUnifiedExamTableHtml(official,list);
+ const setData=await getActiveExamSetData();
+ if(setData.mode==="none")return "<div class=\"parent-empty\">لا يوجد جدول اختبارات منشور حاليًا من إدارة المدرسة.</div>";
+ const matched=matchOfficialFinalForStudent(currentStudent?.grade,setData.grades);
+ return buildUnifiedExamTableHtml(matched,setData.meta);
 }
 async function renderStudentExamSchedule(){
  const area=document.getElementById("inlineExamSchedule");
