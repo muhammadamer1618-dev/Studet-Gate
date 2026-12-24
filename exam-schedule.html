@@ -3,26 +3,265 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>جدول الاختبارات | مدارس الفلاح</title>
+<title>جدول الاختبارات النهائية | مدارس الفلاح الأهلية</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+<script src="final-exam-schedules-data.js?v=20261224-1"></script>
 <style>
 *{box-sizing:border-box}
-:root{--navy:#0b4b78;--navy2:#073653;--blue:#0e6fa9;--gold:#d7aa2d;--bg:#f2f6f9;--text:#17344b;--muted:#748596;--border:#dbe4eb}
-body{margin:0;font-family:Tahoma,Arial,sans-serif;color:var(--text);background:radial-gradient(circle at 10% 10%,rgba(215,170,45,.10),transparent 24%),radial-gradient(circle at 90% 90%,rgba(14,111,169,.10),transparent 28%),linear-gradient(135deg,#f8fafc,#edf3f7)}
-.top-line{height:6px;background:linear-gradient(90deg,var(--navy2),var(--navy),var(--gold),var(--navy))}
-.page{width:min(1120px,calc(100% - 24px));margin:24px auto 35px}
-.card{background:#fff;border:1px solid rgba(11,75,120,.12);border-radius:22px;box-shadow:0 18px 50px rgba(18,52,75,.10);overflow:hidden}
-.header{padding:18px 22px;background:linear-gradient(135deg,var(--navy2),var(--navy));color:#fff;display:flex;align-items:center;justify-content:space-between;gap:18px}
-.brand{display:flex;align-items:center;gap:12px}.logo{width:58px;height:58px;object-fit:contain;background:#fff;border-radius:50%;padding:2px}.title{margin:0;font-size:21px}.sub{margin:3px 0 0;font-size:11px;color:#dbeaf4}
-.actions{display:flex;gap:8px;flex-wrap:wrap}.btn{border:0;border-radius:9px;padding:10px 13px;font-family:inherit;font-weight:bold;cursor:pointer}.btn.gold{background:var(--gold);color:#fff}.btn.light{background:#fff;color:var(--navy)}
-.search{padding:24px}.field{max-width:520px;margin:auto}.label{display:block;font-size:13px;font-weight:bold;margin:0 3px 7px}.input{width:100%;height:54px;border:1.5px solid #cad8e2;border-radius:13px;background:#fbfcfd;font:700 17px Tahoma;text-align:center;direction:ltr;outline:none}.input:focus{border-color:var(--blue);box-shadow:0 0 0 4px rgba(14,111,169,.09)}.searchbtn{width:100%;margin-top:10px;height:50px;border:0;border-radius:13px;background:linear-gradient(135deg,var(--navy2),var(--navy),#116a9e);color:#fff;font:bold 15px Tahoma;cursor:pointer}.searchbtn:disabled{opacity:.65;cursor:not-allowed}.message{display:none;margin-top:11px;padding:11px;border-radius:11px;text-align:center;font-size:12px;font-weight:bold}.message.show{display:block}.error{background:#fff0f1;color:#ad2631;border:1px solid #f1c4c8}
-.studentbar{display:none;padding:16px 20px;border-top:1px solid var(--border);border-bottom:1px solid var(--border);grid-template-columns:2fr 1fr 1fr;background:#fbfdff}.studentbar.show{display:grid}.info{padding:5px 14px;border-left:1px solid var(--border)}.info:last-child{border-left:0}.lab{display:block;font-size:9px;color:#80909d;margin-bottom:5px}.val{font-size:13px;font-weight:900;color:var(--navy2)}
-.content{display:none;padding:20px}.content.show{display:block}.notice{background:linear-gradient(135deg,#f7fafc,#eef6fb);border:1px solid #dce6ec;border-radius:14px;padding:12px 14px;margin-bottom:16px;color:#617384;font-size:12px;line-height:1.8}.exam-hero{position:relative;overflow:hidden;background:linear-gradient(135deg,var(--navy2),var(--navy));border-radius:18px;padding:20px;color:#fff;margin-bottom:18px;box-shadow:0 14px 32px rgba(7,54,83,.16)}.exam-hero:after{content:"";position:absolute;width:180px;height:180px;border:1px solid rgba(215,170,45,.22);border-radius:50%;left:-60px;top:-80px}.exam-kicker{font-size:10px;color:#dbeaf4;font-weight:bold;margin-bottom:5px}.exam-main-title{margin:0;font-size:23px;font-weight:900;position:relative;z-index:1}.exam-hero-sub{margin:6px 0 15px;color:#dbeaf4;font-size:11px;position:relative;z-index:1}.countdown-label{font-size:10px;color:#f8e7ad;margin-bottom:7px;font-weight:bold;position:relative;z-index:1}.countdown{display:flex;gap:8px;flex-wrap:wrap;position:relative;z-index:1}.count-box{min-width:72px;padding:10px 8px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.10);border-radius:12px;text-align:center}.count-num{display:block;font-size:22px;font-weight:900;line-height:1.1}.count-unit{display:block;font-size:9px;color:#dbeaf4;margin-top:4px}.today-badge{display:inline-flex;padding:8px 12px;border-radius:10px;background:var(--gold);color:#fff;font-size:12px;font-weight:900}.table-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px}.table-heading h2{margin:0;color:var(--navy2);font-size:17px}.table-heading span{font-size:10px;color:#80909d}.table-wrap{overflow-x:auto;border:1px solid #d5dfe6;border-radius:14px;background:#fff;box-shadow:0 7px 22px rgba(18,52,75,.05)}.schedule-title{font-size:18px;font-weight:900;color:#fff;padding:13px 15px;margin:0;background:linear-gradient(135deg,var(--navy2),var(--navy));text-align:center}.schedule-title+.table-wrap{margin-bottom:16px}.schedule{width:100%;min-width:650px;border-collapse:separate;border-spacing:0}.schedule th{background:#f0f5f8;color:var(--navy2);font-size:11px;padding:12px 8px;border-bottom:1px solid #d6e0e7}.schedule td{padding:13px 8px;font-size:11px;text-align:center;border-bottom:1px solid #e8edf1}.schedule tbody tr:last-child td{border-bottom:0}.schedule tbody tr:hover td{background:#fbfdff}.subject{font-weight:900;color:var(--navy)}.day-cell{font-weight:800;color:var(--navy2)}.date-cell{font-weight:bold;color:#556d7e;direction:ltr}.exam-no{display:inline-flex;width:27px;height:27px;align-items:center;justify-content:center;border-radius:50%;background:#edf4f8;color:var(--navy2);font-weight:900}.empty{text-align:center;padding:45px 15px;color:#7d8d9a;font-size:13px}.footer{text-align:center;color:#8a99a6;font-size:10px;padding:16px;border-top:1px solid #edf1f4}.footer strong{color:var(--navy2)}
-@media(max-width:650px){.page{width:min(100% - 12px,1120px);margin:12px auto}.header{padding:15px}.logo{width:48px;height:48px}.title{font-size:17px}.studentbar{grid-template-columns:1fr;gap:6px}.info{border-left:0;border-bottom:1px solid var(--border);padding:7px}.info:last-child{border-bottom:0}.search,.content{padding:15px}.exam-main-title{font-size:19px}.count-box{min-width:64px}.table-heading{align-items:flex-start;flex-direction:column;gap:3px}}
-@media print{body{background:#fff}.top-line,.search,.actions,.footer{display:none!important}.page{width:100%;margin:0}.card{box-shadow:none;border:0}.header{border-radius:0}.content,.studentbar{display:block!important}.studentbar{display:grid!important}}
-</style>
+:root{
+  --green:#004c3f;
+  --green-deep:#00332b;
+  --green-mid:#006653;
+  --green-soft:#ecf5f2;
+  --gold:#c9972c;
+  --gold-deep:#a17516;
+  --gold-bright:#edd284;
+  --gold-soft:#fbf4df;
+  --ink:#12332c;
+  --muted:#566e67;
+  --border:#d5e2dd;
+  --bg:#f4f7f5;
+  --danger:#b42318;
+}
+html,body{margin:0;padding:0;font-family:"Cairo","Tajawal",Tahoma,Arial,sans-serif;color:var(--ink);background:linear-gradient(155deg,#f7faf8 0%,#eef3f0 55%,#f9f6ee 100%);min-height:100vh}
+button,input,select{font-family:inherit}
+.top-line{height:5px;background:linear-gradient(90deg,var(--green-deep),var(--gold),var(--green),var(--gold),var(--green-deep))}
+.page{width:min(1080px,calc(100% - 22px));margin:18px auto 34px}
+.shell{background:#fff;border:1.5px solid rgba(0,76,63,.12);border-radius:22px;box-shadow:0 18px 46px rgba(0,51,43,.10);overflow:hidden}
 
+/* Header */
+.header{padding:16px 22px;background:linear-gradient(125deg,var(--green-deep) 0%,var(--green) 58%,var(--green-mid) 100%);border-bottom:3px solid var(--gold);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:56px;height:56px;object-fit:cover;background:#fff;border-radius:50%;padding:2px;border:2.5px solid var(--gold-bright);box-shadow:0 4px 12px rgba(0,0,0,.2)}
+.title{margin:0;font-size:20px;font-weight:900;line-height:1.2}
+.sub{margin:2px 0 0;font-size:12px;color:#e7f3ef;font-weight:600}
+.header-actions{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.btn{border:1.5px solid transparent;border-radius:10px;padding:8px 13px;font-size:12.5px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:transform .14s ease,filter .14s ease,box-shadow .14s ease;white-space:nowrap;text-decoration:none}
+.btn:hover{transform:translateY(-1px);filter:brightness(1.05)}
+.btn:disabled{opacity:.6;cursor:not-allowed;transform:none}
+.btn-gold{background:linear-gradient(135deg,#d8a83b,var(--gold-deep));color:#fff;box-shadow:0 4px 12px rgba(161,117,22,.28)}
+.btn-light{background:#fff;color:var(--green-deep)}
+.btn-glass{background:rgba(255,255,255,.14);color:#fff;border-color:rgba(237,210,132,.55)}
+.btn-green{background:linear-gradient(135deg,var(--green-mid),var(--green-deep));color:#fff}
+.btn-outline{background:#fff;color:var(--green-deep);border-color:var(--border)}
+.btn-wa{background:#128c5a;color:#fff}
+
+/* Search & Grade Browser */
+.search{padding:22px 22px 24px}
+.search-grid{display:grid;grid-template-columns:minmax(260px,420px) 1fr;gap:18px;align-items:stretch}
+.search-box{background:linear-gradient(160deg,#fbfdfc,#f2f7f4);border:1.5px solid var(--border);border-top:4px solid var(--gold);border-radius:18px;padding:18px;display:flex;flex-direction:column;justify-content:center}
+.search-box h2{margin:0 0 6px;font-size:16.5px;font-weight:900;color:var(--green-deep)}
+.search-box p{margin:0 0 12px;font-size:12px;color:var(--muted);line-height:1.6}
+.label{display:block;font-size:12.5px;font-weight:800;margin:0 2px 6px;color:var(--green-deep)}
+.input{width:100%;height:48px;border:1.5px solid #bfd1ca;border-radius:12px;background:#fff;font-size:16px;font-weight:800;text-align:center;direction:ltr;outline:none;color:var(--green-deep)}
+.input:focus{border-color:var(--gold);box-shadow:0 0 0 4px rgba(201,151,44,.16)}
+.searchbtn{width:100%;margin-top:10px;height:46px;border:0;border-radius:12px;background:linear-gradient(135deg,var(--green-deep),var(--green-mid));color:#fff;font-size:14.5px;font-weight:900;cursor:pointer;box-shadow:0 8px 20px rgba(0,76,63,.2)}
+.searchbtn:hover{filter:brightness(1.06)}
+.searchbtn:disabled{opacity:.65;cursor:not-allowed}
+.message{display:none;margin-top:10px;padding:10px 12px;border-radius:10px;text-align:center;font-size:12px;font-weight:800}
+.message.show{display:block}
+.message.error{background:#fff1f1;color:var(--danger);border:1px solid #f4c6c6}
+.message.info{background:var(--gold-soft);color:#755209;border:1px solid #e6d19a}
+
+.browse-box{background:#fff;border:1.5px solid var(--border);border-top:4px solid var(--green);border-radius:18px;padding:16px 18px}
+.browse-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.browse-head h2{margin:0;font-size:15.5px;font-weight:900;color:var(--green-deep)}
+.browse-badge{font-size:11px;font-weight:800;padding:3px 10px;border-radius:999px;background:var(--gold-soft);color:#7c5607;border:1px solid #e8d294}
+.stage-group{margin-bottom:10px}
+.stage-group:last-child{margin-bottom:0}
+.stage-label{font-size:11.5px;font-weight:900;color:var(--muted);margin:0 0 6px;display:flex;align-items:center;gap:6px}
+.stage-label::before{content:"";width:4px;height:13px;border-radius:999px;background:var(--gold)}
+.grade-chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.grade-chip{border:1.5px solid var(--border);background:#f9fcfa;color:var(--green-deep);border-radius:10px;padding:7px 6px;font-size:12px;font-weight:800;cursor:pointer;text-align:center;transition:all .14s ease}
+.grade-chip:hover,.grade-chip.active{background:var(--green);color:#fff;border-color:var(--green);box-shadow:0 4px 10px rgba(0,76,63,.16)}
+
+/* Student Bar */
+.studentbar{display:none;padding:12px 22px;background:linear-gradient(90deg,#fbfdfc,#f1f7f4);border-bottom:1.5px solid var(--border);grid-template-columns:2fr 1.2fr 0.8fr;gap:10px;align-items:center}
+.studentbar.show{display:grid}
+.info{padding:4px 12px;border-left:1px solid var(--border)}
+.info:last-child{border-left:0}
+.lab{display:block;font-size:10.5px;color:var(--muted);font-weight:700}
+.val{font-size:13.5px;font-weight:900;color:var(--green-deep)}
+
+/* Quick Switcher Bar inside Content */
+.content{display:none;padding:18px 22px 22px}
+.content.show{display:block}
+.switcher-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px;padding:10px 12px;background:#f7faf8;border:1px solid var(--border);border-radius:14px}
+.switcher-select-wrap{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.switcher-select-wrap label{font-size:12px;font-weight:800;color:var(--green-deep)}
+.grade-select{height:36px;border-radius:9px;border:1.5px solid #bfd1ca;background:#fff;padding:0 10px;font-size:12.5px;font-weight:800;color:var(--green-deep);outline:none}
+.tool-btns{display:flex;gap:6px;flex-wrap:wrap}
+
+/* Countdown Hero */
+.exam-hero{position:relative;overflow:hidden;background:linear-gradient(128deg,var(--green-deep) 0%,var(--green) 58%,#0b7561 100%);border-radius:18px;padding:16px 20px;color:#fff;margin-bottom:14px;border-bottom:3.5px solid var(--gold);display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.exam-hero::after{content:"";position:absolute;width:190px;height:190px;border:16px solid rgba(201,151,44,.16);border-radius:50%;left:-65px;top:-85px;pointer-events:none}
+.hero-info{position:relative;z-index:1;min-width:0}
+.hero-kicker{font-size:11px;color:var(--gold-bright);font-weight:800;margin-bottom:2px}
+.hero-title{margin:0;font-size:20px;font-weight:900;color:#fff;line-height:1.25}
+.hero-sub{margin:3px 0 0;font-size:12.5px;color:#dff0ea;font-weight:700}
+.countdown-wrap{position:relative;z-index:1}
+.countdown-label{font-size:10.5px;color:var(--gold-bright);font-weight:800;margin-bottom:5px;text-align:center}
+.countdown{display:flex;gap:7px;flex-wrap:wrap;justify-content:center}
+.count-box{min-width:58px;padding:7px 6px;border:1px solid rgba(237,210,132,.38);background:rgba(255,255,255,.11);border-radius:11px;text-align:center}
+.count-num{display:block;font-size:19px;font-weight:900;line-height:1.1;color:#fff}
+.count-unit{display:block;font-size:9.5px;color:#e4f2ed;font-weight:700;margin-top:2px}
+.status-hero-badge{display:inline-flex;align-items:center;padding:8px 14px;border-radius:10px;background:var(--gold);color:#fff;font-size:12.5px;font-weight:900}
+
+/* Printable / PDF Report Card */
+.report-card{background:#fff;border:1.5px solid #c9d9d3;border-top:4px solid var(--gold);border-radius:16px;padding:18px 20px;box-shadow:0 8px 24px rgba(0,51,43,.05)}
+.rc-header{display:flex;align-items:center;justify-content:space-between;gap:14px;padding-bottom:12px;border-bottom:2.5px solid var(--gold);margin-bottom:12px}
+.rc-right{text-align:right;font-size:11.5px;font-weight:800;color:var(--green-deep);line-height:1.55}
+.rc-center{text-align:center;flex:1}
+.rc-logo{width:62px;height:62px;border-radius:50%;object-fit:cover;border:2.5px solid var(--gold);background:#fff;padding:2px;display:block;margin:0 auto 4px}
+.rc-doc-title{margin:0;font-size:18px;font-weight:900;color:var(--green-deep)}
+.rc-doc-sub{margin:2px 0 0;font-size:12px;font-weight:800;color:var(--gold-deep)}
+.rc-left{text-align:left;font-size:11px;font-weight:700;color:var(--muted);line-height:1.6;min-width:140px}
+
+.rc-grade-banner{background:linear-gradient(125deg,var(--green-deep),var(--green));color:#fff;border-radius:11px;padding:9px 14px;text-align:center;border-right:5px solid var(--gold);border-left:5px solid var(--gold);margin-bottom:11px}
+.rc-grade-banner strong{display:block;font-size:16px;font-weight:900}
+.rc-grade-banner small{display:block;font-size:11.5px;color:var(--gold-bright);font-weight:700;margin-top:1px}
+
+.rc-meta-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.rc-meta-box{background:var(--green-soft);border:1px solid #cce0d8;border-top:2.5px solid var(--green);border-radius:10px;padding:7px 8px;text-align:center}
+.rc-meta-box .k{display:block;font-size:10px;font-weight:800;color:var(--muted)}
+.rc-meta-box .v{display:block;font-size:13px;font-weight:900;color:var(--green-deep);margin-top:1px}
+
+.table-wrap{overflow-x:auto;border:1.5px solid #c6d6d0;border-radius:12px;margin-bottom:12px}
+.schedule{width:100%;min-width:640px;border-collapse:collapse}
+.schedule th{background:var(--green);color:#fff;font-size:11.5px;font-weight:800;padding:9px 7px;border-bottom:2.5px solid var(--gold);border-left:1px solid rgba(255,255,255,.15);text-align:center}
+.schedule th:last-child{border-left:0}
+.schedule td{padding:9px 7px;font-size:12px;text-align:center;border-bottom:1px solid #e1eae6;border-left:1px solid #e9efec;vertical-align:middle}
+.schedule td:last-child{border-left:0}
+.schedule tbody tr:nth-child(even) td{background:#f8fbf9}
+.schedule tbody tr:last-child td{border-bottom:0}
+.schedule tbody tr.row-today td{background:#fff8e1 !important}
+.schedule tbody tr.row-next td{background:#eef8f4 !important}
+.schedule tbody tr.row-done td{opacity:.68}
+.exam-no{display:inline-flex;width:25px;height:25px;align-items:center;justify-content:center;border-radius:50%;background:var(--green-soft);color:var(--green-deep);font-weight:900;font-size:11.5px;border:1px solid #bdd4cb}
+.day-txt{font-weight:900;color:var(--green-deep)}
+.date-hijri{display:block;font-weight:800;color:var(--green-deep);font-size:11.5px}
+.date-greg{display:block;font-weight:700;color:var(--muted);font-size:10.5px}
+.subject-txt{font-weight:900;color:var(--green-deep);font-size:13px}
+.period-badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:800;background:var(--green-soft);color:var(--green-deep)}
+.period-badge.p2{background:var(--gold-soft);color:#7c5206;border:1px solid #e2c579}
+.time-txt{font-weight:800;color:#1b433a;font-size:12px;white-space:nowrap}
+.state-pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:800;white-space:nowrap}
+.state-today{background:#c9972c;color:#fff}
+.state-next{background:#006653;color:#fff}
+.state-upcoming{background:#e7f0ec;color:#275347}
+.state-done{background:#e5e7eb;color:#4b5563}
+
+.rc-notes{background:#fbfaf5;border:1.5px solid #e7d9b0;border-right:4px solid var(--gold);border-radius:11px;padding:10px 14px;margin-bottom:11px}
+.rc-notes h3{margin:0 0 6px;font-size:12.5px;font-weight:900;color:var(--green-deep)}
+.rc-notes-list{display:flex;flex-direction:column;gap:4px;font-size:11.2px;line-height:1.62;color:#263b35;font-weight:700}
+.rc-note-item{display:flex;align-items:flex-start;gap:7px}
+.rc-note-num{flex:0 0 18px;height:18px;border-radius:50%;background:var(--green-soft);color:var(--green-deep);border:1px solid #c3d8cf;font-size:10px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;margin-top:1px}
+
+.rc-sign{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:9px;border-top:1.5px dashed #cbd8d3;flex-wrap:wrap;font-size:11.5px}
+.rc-sign .principal strong{color:var(--green-deep);font-size:12.5px;font-weight:900}
+.rc-sign .contact{color:var(--muted);font-size:10.8px;font-weight:700;text-align:left}
+.rc-credit{margin-top:8px;padding-top:6px;border-top:1px solid #edf2ef;text-align:center;font-size:10.5px;color:#627871;font-weight:700}
+.rc-credit strong{color:var(--green-deep)}
+
+.extra-schedules{margin-top:16px}
+.extra-title{font-size:14.5px;font-weight:900;color:var(--green-deep);margin:0 0 8px}
+
+/* Footer */
+.footer{text-align:center;color:#5a7069;font-size:11.5px;font-weight:700;padding:13px 16px;background:#f7faf8;border-top:1.5px solid var(--border)}
+.footer strong{color:var(--green-deep)}
+
+/* Official Poster Modal */
+.modal{display:none;position:fixed;inset:0;z-index:9999;background:rgba(4,24,20,.72);padding:16px;align-items:center;justify-content:center}
+.modal.open{display:flex}
+.modal-card{background:#fff;border-radius:18px;max-width:680px;width:100%;max-height:92vh;display:flex;flex-direction:column;overflow:hidden;border:2px solid var(--gold);box-shadow:0 24px 60px rgba(0,0,0,.4)}
+.modal-head{padding:11px 16px;background:var(--green-deep);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:2px solid var(--gold)}
+.modal-head strong{font-size:14px;font-weight:900}
+.modal-body{padding:12px;overflow:auto;background:#f4f7f5;text-align:center}
+.modal-body img{max-width:100%;height:auto;border-radius:10px;border:1px solid #d5e2dd;box-shadow:0 6px 20px rgba(0,0,0,.1)}
+.modal-foot{padding:10px 16px;background:#fff;border-top:1px solid var(--border);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+
+/* Offscreen PDF Export Snapshot (always desktop 1-page A4 proportions!) */
+.pdf-stage{position:fixed;left:-10000px;top:0;width:860px;background:#fff;z-index:-1}
+.pdf-stage .report-card{border:none;border-top:5px solid var(--gold);box-shadow:none;border-radius:0;padding:18px 24px}
+.pdf-stage .rc-header{flex-direction:row !important;text-align:initial !important}
+.pdf-stage .rc-right{text-align:right !important}
+.pdf-stage .rc-left{text-align:left !important;min-width:140px !important}
+.pdf-stage .rc-meta-strip{grid-template-columns:repeat(4,minmax(0,1fr)) !important}
+.pdf-stage .rc-sign{flex-direction:row !important;text-align:initial !important}
+.pdf-stage .rc-sign .contact{text-align:left !important}
+.pdf-stage .schedule{min-width:0;width:100%}
+.pdf-stage .table-wrap{overflow:visible}
+.pdf-stage .hide-in-pdf{display:none !important}
+
+/* Responsive */
+@media(max-width:820px){
+  .search-grid{grid-template-columns:1fr}
+  .rc-meta-strip{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .rc-header{flex-direction:column;text-align:center}
+  .rc-right,.rc-left{text-align:center;min-width:0}
+}
+@media(max-width:600px){
+  .page{width:calc(100% - 10px);margin:10px auto 24px}
+  .header{padding:14px}
+  .logo{width:46px;height:46px}
+  .title{font-size:17px}
+  .search,.content{padding:14px}
+  .switcher-select-wrap{width:100%;min-width:0}
+  .grade-select{width:100%;min-width:0;max-width:100%}
+  .grade-chips{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .studentbar{grid-template-columns:1fr;gap:4px;padding:10px 14px}
+  .info{border-left:0;border-bottom:1px solid var(--border);padding:5px 4px}
+  .info:last-child{border-bottom:0}
+  .exam-hero{flex-direction:column;text-align:center}
+  .report-card{padding:12px}
+  .rc-sign{flex-direction:column;text-align:center}
+  .rc-sign .contact{text-align:center}
+}
+
+/* Pure B&W Print (guaranteed 1 crisp A4 page for ALL 12 grades!) */
+@media print{
+  @page{size:A4 portrait;margin:8mm}
+  html,body{background:#fff !important;color:#000 !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .top-line,.header,.search,.switcher-bar,.exam-hero,.footer,.modal,.no-print,.extra-schedules .btn{display:none !important}
+  .page{width:100% !important;margin:0 !important}
+  .shell{border:0 !important;box-shadow:none !important;border-radius:0 !important}
+  .studentbar.show{display:grid !important;grid-template-columns:2fr 1.2fr 0.8fr !important;background:#fff !important;border:1px solid #000 !important;border-radius:0 !important;padding:5px 10px !important;margin-bottom:6px !important}
+  .studentbar .val,.studentbar .lab{color:#000 !important}
+  .content{display:block !important;padding:0 !important}
+  .report-card{border:1.5px solid #000 !important;border-radius:0 !important;box-shadow:none !important;padding:12px 15px !important;background:#fff !important;page-break-inside:avoid}
+  .rc-header{flex-direction:row !important;padding-bottom:8px !important;margin-bottom:8px !important;border-bottom:2px solid #000 !important}
+  .rc-right{text-align:right !important;font-size:10.5px !important;line-height:1.4 !important}
+  .rc-left{text-align:left !important;min-width:120px !important;font-size:10px !important;line-height:1.4 !important}
+  .rc-logo{width:50px !important;height:50px !important;border:1.5px solid #000 !important;filter:grayscale(100%)}
+  .rc-doc-title{font-size:15.5px !important}
+  .rc-doc-sub{font-size:11px !important}
+  .rc-right,.rc-doc-title,.rc-doc-sub,.rc-left,.day-txt,.subject-txt,.date-hijri,.date-greg,.time-txt,.rc-meta-box .k,.rc-meta-box .v,.rc-notes h3,.rc-notes-list,.rc-note-num,.rc-sign .principal strong,.rc-sign .contact,.rc-credit,.rc-credit strong{color:#000 !important}
+  .rc-grade-banner{background:#f2f2f2 !important;color:#000 !important;border:1.5px solid #000 !important;padding:6px 10px !important;margin-bottom:8px !important}
+  .rc-grade-banner small,.rc-grade-banner strong{color:#000 !important}
+  .rc-grade-banner strong{font-size:14.5px !important}
+  .rc-meta-strip{grid-template-columns:repeat(4,minmax(0,1fr)) !important;gap:6px !important;margin-bottom:8px !important}
+  .rc-meta-box{background:#fff !important;border:1px solid #000 !important;padding:5px 6px !important}
+  .rc-meta-box .v{font-size:11.5px !important}
+  .table-wrap{border:1px solid #000 !important;border-radius:0 !important;overflow:visible !important;margin-bottom:8px !important}
+  .schedule{min-width:0 !important;width:100% !important}
+  .schedule th{background:#eee !important;color:#000 !important;border:1px solid #000 !important;font-size:10.5px !important;padding:6px 5px !important}
+  .schedule td{background:#fff !important;color:#000 !important;border:1px solid #000 !important;font-size:10.5px !important;padding:6px 5px !important;opacity:1 !important}
+  .exam-no,.period-badge,.state-pill,.rc-note-num{background:#fff !important;color:#000 !important;border:1px solid #000 !important}
+  .rc-notes{background:#fff !important;border:1px solid #000 !important;padding:8px 11px !important;margin-bottom:8px !important}
+  .rc-notes-list{gap:3px !important;font-size:10px !important;line-height:1.45 !important}
+  .rc-sign{flex-direction:row !important;border-top:1px solid #000 !important;padding-top:6px !important;font-size:10.5px !important}
+  .rc-sign .contact{text-align:left !important}
+  .rc-credit{border-top:1px solid #999 !important;margin-top:6px !important;padding-top:4px !important;font-size:9.5px !important}
+  .hide-in-print{display:none !important}
+  #alfalah-designer-credit{display:none !important}
+}
+</style>
 <!-- alfalah-student-unified:start -->
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="/favicon.png">
@@ -34,167 +273,702 @@ body{margin:0;font-family:Tahoma,Arial,sans-serif;color:var(--text);background:r
 <body>
 <div class="top-line"></div>
 <main class="page">
-<section class="card">
-<header class="header">
-<div class="brand">
-<img src="logo.jpeg" class="logo" alt="شعار مدارس الفلاح">
-<div><h1 class="title">📝 جدول الاختبارات</h1><p class="sub">مدارس الفلاح الأهلية • بوابة الطالب</p></div>
-</div>
-<div class="actions">
-<button class="btn light" type="button" onclick="newSearch()">بحث جديد</button>
-<button class="btn gold" type="button" onclick="window.print()">طباعة</button>
-</div>
-</header>
+  <section class="shell">
+    <header class="header">
+      <div class="brand">
+        <img src="logo.jpeg" class="logo" alt="شعار مدارس الفلاح الأهلية">
+        <div>
+          <h1 class="title">جدول الاختبارات النهائية</h1>
+          <p class="sub">مدارس الفلاح الأهلية · الفصل الدراسي الأول 1448 هـ</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-glass" type="button" onclick="openBrowseHome()">جميع الصفوف</button>
+        <button class="btn btn-light" type="button" onclick="newSearch()">بحث جديد</button>
+        <button class="btn btn-gold" type="button" onclick="printSchedule()">طباعة أبيض وأسود</button>
+      </div>
+    </header>
 
-<section class="search" id="searchArea">
-<div class="field">
-<label class="label" for="identityInput">رقم هوية الطالب</label>
-<input id="identityInput" class="input" inputmode="numeric" autocomplete="off" maxlength="20" placeholder="أدخل رقم الهوية">
-<button id="searchBtn" class="searchbtn" type="button" onclick="searchStudent()">عرض جدول الاختبارات</button>
-<div id="message" class="message"></div>
-</div>
-</section>
+    <!-- Search + All 12 Grades Browser -->
+    <section class="search" id="searchArea">
+      <div class="search-grid">
+        <div class="search-box">
+          <h2>ابحث برقم هوية الطالب</h2>
+          <p>يعرض لك جدول اختبارات صف ابنك مباشرة مع العدّاد التنازلي وإمكانية الحفظ PDF والطباعة.</p>
+          <label class="label" for="identityInput">رقم هوية الطالب</label>
+          <input id="identityInput" class="input" inputmode="numeric" autocomplete="off" maxlength="20" placeholder="أدخل رقم الهوية">
+          <button id="searchBtn" class="searchbtn" type="button" onclick="searchStudent()">عرض جدول الاختبارات</button>
+          <div id="message" class="message"></div>
+        </div>
 
-<section id="studentBar" class="studentbar">
-<div class="info"><span class="lab">اسم الطالب</span><span class="val" id="studentName">—</span></div>
-<div class="info"><span class="lab">الصف</span><span class="val" id="studentGrade">—</span></div>
-<div class="info"><span class="lab">الشعبة</span><span class="val" id="studentSection">—</span></div>
-</section>
+        <div class="browse-box">
+          <div class="browse-head">
+            <h2>أو اختر الصف مباشرة</h2>
+            <span class="browse-badge">12 صفًا دراسيًا معتمدًا</span>
+          </div>
+          <div id="gradeBrowser"></div>
+        </div>
+      </div>
+    </section>
 
-<section id="content" class="content">
-<div id="examHero" class="exam-hero" style="display:none"></div>
-<div class="notice">هذا الجدول مخصص لمواعيد الاختبارات المعلنة من المدرسة، وهو مستقل عن نتائج ودرجات الطالب في نظام راصد.</div>
-<div class="table-heading"><h2>🗓️ جدول اختبارات الطالب</h2><span>حسب الصف والشعبة</span></div>
-<div id="examArea"><div class="empty">لا توجد اختبارات معلنة حاليًا.</div></div>
-</section>
-<div class="footer">نظام راصد • مدارس الفلاح الأهلية • <strong>تصميم محمد عامر أحمد</strong> • 2026</div>
-</section>
+    <!-- Student Bar -->
+    <section id="studentBar" class="studentbar">
+      <div class="info"><span class="lab">اسم الطالب</span><span class="val" id="studentName">—</span></div>
+      <div class="info"><span class="lab">الصف الدراسي</span><span class="val" id="studentGrade">—</span></div>
+      <div class="info"><span class="lab">الشعبة / الفصل</span><span class="val" id="studentSection">—</span></div>
+    </section>
+
+    <!-- Schedule View -->
+    <section id="content" class="content">
+      <div class="switcher-bar no-print">
+        <div class="switcher-select-wrap">
+          <label for="gradeSelect">الصف المعروض:</label>
+          <select id="gradeSelect" class="grade-select" onchange="selectScheduleById(this.value, true)"></select>
+        </div>
+        <div class="tool-btns">
+          <button class="btn btn-green" type="button" id="pdfBtn" onclick="downloadSchedulePdf()">📄 حفظ PDF ملوّن</button>
+          <button class="btn btn-outline" type="button" onclick="printSchedule()">🖨️ طباعة B&amp;W</button>
+          <button class="btn btn-gold" type="button" onclick="openPosterModal()">🖼️ البطاقة الرسمية</button>
+          <button class="btn btn-wa" type="button" onclick="shareWhatsApp()">📲 واتساب</button>
+          <button class="btn btn-outline" type="button" onclick="downloadCalendarIcs()">📅 للتقويم</button>
+        </div>
+      </div>
+
+      <div id="examHero" class="exam-hero" style="display:none"></div>
+
+      <div id="officialReportWrap"></div>
+
+      <div id="extraSchedulesArea" class="extra-schedules"></div>
+    </section>
+
+    <div class="footer">بوابة الطالب وولي الأمر · مدارس الفلاح الأهلية · <strong>تصميم محمد عامر أحمد</strong> · 1448 هـ / 2026 م</div>
+  </section>
 </main>
+
+<!-- Official Poster Modal -->
+<div id="posterModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="posterModalTitle" onclick="if(event.target===this)closePosterModal()">
+  <div class="modal-card">
+    <div class="modal-head">
+      <strong id="posterModalTitle">البطاقة الرسمية للجدول</strong>
+      <button class="btn btn-glass" type="button" onclick="closePosterModal()">إغلاق</button>
+    </div>
+    <div class="modal-body">
+      <img id="posterModalImg" src="" alt="البطاقة الرسمية لجدول الاختبارات">
+    </div>
+    <div class="modal-foot">
+      <a id="posterDownloadLink" class="btn btn-green" href="#" download>تحميل الصورة الرسمية</a>
+      <button class="btn btn-outline" type="button" onclick="closePosterModal()">إغلاق</button>
+    </div>
+  </div>
+</div>
+
 <script>
 const firebaseConfig={apiKey:"AIzaSyAfgSV-6_IMkXncgPWxY69omKfvFtGakgk",authDomain:"results2026-7c0dd.firebaseapp.com",projectId:"results2026-7c0dd",storageBucket:"results2026-7c0dd.firebasestorage.app",messagingSenderId:"241421115694",appId:"1:421421115694:web:96f55fd9fd1d5b18b31abf"};
-firebase.initializeApp(firebaseConfig);
-const db=firebase.firestore();
-let currentStudent=null;
-let countdownTimer=null;
+let db=null;
+try{
+  if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
+  db=firebase.firestore();
+}catch(e){console.warn("[ExamSchedule] Firebase init skipped:",e);}
+
+const SCHEDULES = Array.isArray(window.FINAL_EXAM_SCHEDULES) ? window.FINAL_EXAM_SCHEDULES : [];
+const META = window.FINAL_EXAM_SCHEDULES_META || { title:"جدول اختبار نهاية الفصل الدراسي الأول", yearHijri:"1448 هـ" };
+
+let currentStudent = null;
+let currentSchedule = null;
+let countdownTimer = null;
 
 function esc(v){return String(v??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#039;")}
-function clean(v){return String(v||"").replace(/[^\d]/g,"").trim()}
-function norm(v){return String(v??"").trim().replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/[()\-_/]/g," ").replace(/\s+/g," ").toLowerCase()}
+function toAsciiDigits(v){const a="٠١٢٣٤٥٦٧٨٩",p="۰۱۲۳۴۵۶۷۸۹";return String(v??"").replace(/[٠-٩۰-۹]/g,c=>{const i=a.indexOf(c);if(i>-1)return i;const j=p.indexOf(c);return j>-1?j:c;})}
+function cleanDigits(v){return toAsciiDigits(v).replace(/[^\d]/g,"").trim()}
+function norm(v){return toAsciiDigits(v).trim().replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/[()\-_/،,]/g," ").replace(/\s+/g," ").toLowerCase()}
 function normSection(v){return norm(v).replace(/^الشعبه\s*/,"").replace(/^فصل\s*/,"").trim()}
-function gradeNum(v){const t=norm(v),d=t.match(/\d+/);if(d)return Number(d[0]);const m=[["الاول",1],["الاولى",1],["الثاني",2],["الثانيه",2],["الثالث",3],["الثالثه",3],["الرابع",4],["الرابعه",4],["الخامس",5],["الخامسه",5],["السادس",6],["السادسه",6]];for(const [w,n] of m)if(t.includes(w))return n;return null}
-function stage(v){const t=norm(v);if(t.includes("ابتد"))return"primary";if(t.includes("متوسط"))return"middle";if(t.includes("ثانوي"))return"secondary";return""}
-function gradesMatch(s,g,ps){if(norm(s)===norm(g))return true;const a=gradeNum(s),b=gradeNum(g);if(a===null||b===null||a!==b)return false;const as=stage(s),bs=stage(ps||g);return !as||!bs||as===bs}
-function sectionsMatch(a,b){return normSection(a)===normSection(b)}
-async function searchStudent(){
- hide();const id=clean(document.getElementById("identityInput").value);if(!id){show("فضلاً أدخل رقم الهوية.");return}
- const b=document.getElementById("searchBtn");b.disabled=true;b.textContent="جاري البحث...";
- try{
-  let doc=await db.collection("students").doc(id).get();
-  if(!doc.exists){const q=await db.collection("students").where("code","==",id).limit(1).get();if(!q.empty)doc=q.docs[0]}
-  if(!doc.exists){show("لم يتم العثور على طالب بهذا الرقم.");return}
-  currentStudent={...(doc.data()||{}),code:(doc.data()||{}).code||doc.id};
-  document.getElementById("studentName").textContent=currentStudent.name||"—";
-  document.getElementById("studentGrade").textContent=currentStudent.grade||"—";
-  document.getElementById("studentSection").textContent=currentStudent.section||"—";
-  await loadExams();
-  document.getElementById("studentBar").classList.add("show");document.getElementById("content").classList.add("show");document.getElementById("searchArea").style.display="none";
- }catch(e){console.error(e);show("تعذر تحميل جدول الاختبارات حاليًا.");}
- finally{b.disabled=false;b.textContent="عرض جدول الاختبارات"}
-}
-async function loadExams(){
- const snap=await db.collection("examSchedules").get();
- const list=[];
- snap.forEach(doc=>{
-   const schedule=doc.data()||{};
-   if(schedule.visibleToParent===false)return;
-   const days=Array.isArray(schedule.days)?schedule.days:[];
-   days.forEach(day=>{
-     if(gradesMatch(currentStudent.grade,day.grade,day.grade) && sectionsMatch(currentStudent.section,day.section)){
-       list.push({
-         id:doc.id,
-         scheduleName:schedule.name||"جدول الاختبارات",
-         subjectName:day.subjectName||day.subject||"-",
-         date:day.date||"-",
-         day:day.day||"-",
-         grade:day.grade||"",
-         section:day.section||""
-       });
-     }
-   });
- });
- list.sort((a,b)=>dateValue(a.date)-dateValue(b.date)||String(a.day||"").localeCompare(String(b.day||""))||String(a.subjectName||"").localeCompare(String(b.subjectName||""),"ar"));
- const area=document.getElementById("examArea");
- if(countdownTimer){clearInterval(countdownTimer);countdownTimer=null}
- if(!list.length){
-   document.getElementById("examHero").style.display="none";
-   area.innerHTML='<div class="table-wrap"><div class="empty">لا توجد اختبارات معلنة حاليًا لهذا الصف والشعبة.</div></div>';
-   return;
- }
- renderExamHero(list);
- const groups={};
- list.forEach(x=>{const key=String(x.scheduleName||"جدول الاختبارات");if(!groups[key])groups[key]=[];groups[key].push(x)});
- let html="";
- Object.keys(groups).forEach(scheduleName=>{
-   const rows=groups[scheduleName].map((x,i)=>`
-     <tr>
-       <td><span class="exam-no">${i+1}</span></td>
-       <td class="day-cell">${esc(x.day)}</td>
-       <td class="date-cell">${esc(x.date)}</td>
-       <td class="subject">${esc(x.subjectName)}</td>
-     </tr>`).join("");
-   html+=`<div class="table-wrap"><div class="schedule-title">${esc(scheduleName)}</div><table class="schedule"><thead><tr><th>م.</th><th>اليوم</th><th>التاريخ</th><th>المادة</th></tr></thead><tbody>${rows}</tbody></table></div>`;
- });
- area.innerHTML=html;
-}
-function dateValue(v){
- const t=String(v||"").trim();
- if(!t)return Number.POSITIVE_INFINITY;
- let m=t.match(/^(\d{4})[-\/]?(\d{1,2})[-\/]?(\d{1,2})/);
- if(m)return new Date(Number(m[1]),Number(m[2])-1,Number(m[3])).getTime();
- m=t.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})/);
- if(m)return new Date(Number(m[3]),Number(m[2])-1,Number(m[1])).getTime();
- const d=new Date(t);return Number.isNaN(d.getTime())?Number.POSITIVE_INFINITY:new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime();
-}
-function parseExamDate(v){const n=dateValue(v);return Number.isFinite(n)?new Date(n):null}
-function renderExamHero(list){
- const hero=document.getElementById("examHero");
- const now=new Date();
- const today=new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime();
- const upcoming=list.find(x=>dateValue(x.date)>=today) || list[0];
- const d=parseExamDate(upcoming.date);
- hero.style.display="block";
- hero.innerHTML=`<div class="exam-kicker">الاختبار القادم</div><h2 class="exam-main-title">${esc(upcoming.scheduleName)}</h2><div class="exam-hero-sub">${esc(upcoming.subjectName)} • ${esc(upcoming.day)} • ${esc(upcoming.date)}</div><div id="countdownArea"></div>`;
- const countdown=document.getElementById("countdownArea");
- if(!d){countdown.innerHTML='<div class="countdown-label">موعد الاختبار</div><span class="today-badge">موعد الاختبار: '+esc(upcoming.date)+'</span>';return}
- function tick(){
-   const now2=new Date();
-   const target=new Date(d.getFullYear(),d.getMonth(),d.getDate());
-   const diff=target.getTime()-now2.getTime();
-   if(diff<=0){countdown.innerHTML='<div class="countdown-label">موعد الاختبار</div><span class="today-badge">الاختبار اليوم</span>';return}
-   const days=Math.floor(diff/86400000), hours=Math.floor(diff/3600000)%24, mins=Math.floor(diff/60000)%60, secs=Math.floor(diff/1000)%60;
-   countdown.innerHTML=`<div class="countdown-label">متبقي على موعد الاختبار</div><div class="countdown"><div class="count-box"><span class="count-num">${days}</span><span class="count-unit">يوم</span></div><div class="count-box"><span class="count-num">${String(hours).padStart(2,"0")}</span><span class="count-unit">ساعة</span></div><div class="count-box"><span class="count-num">${String(mins).padStart(2,"0")}</span><span class="count-unit">دقيقة</span></div><div class="count-box"><span class="count-num">${String(secs).padStart(2,"0")}</span><span class="count-unit">ثانية</span></div></div>`;
- }
- tick(); countdownTimer=setInterval(tick,1000);
-}
-function show(t){const m=document.getElementById("message");m.textContent=t;m.className="message show error"}
-function hide(){const m=document.getElementById("message");m.textContent="";m.className="message"}
-function newSearch(){location.reload()}
-document.getElementById("identityInput").addEventListener("keydown",e=>{if(e.key==="Enter")searchStudent()});
-</script>
-<script src="rased-student-sso.js?v=20261127-logout-1"></script>
 
+function detectStage(v){
+  const t = norm(v);
+  if(t.includes("ابتد") || t.includes("primary")) return "primary";
+  if(t.includes("متوسط") || t.includes("middle")) return "middle";
+  if(t.includes("ثانوي") || t.includes("ثانويه") || t.includes("secondary") || t.includes("مسار")) return "secondary";
+  return "";
+}
+
+function detectGradeNum(v){
+  const t = norm(v);
+  const wordMap = [
+    ["الاول",1],["اول",1],["الاولى",1],["اولي",1],
+    ["الثاني",2],["ثاني",2],["الثانيه",2],["ثانيه",2],
+    ["الثالث",3],["ثالث",3],["الثالثه",3],["ثالثه",3],
+    ["الرابع",4],["رابع",4],["الرابعه",4],["رابعه",4],
+    ["الخامس",5],["خامس",5],["الخامسه",5],["خامسه",5],
+    ["السادس",6],["سادس",6],["السادسه",6],["سادسه",6]
+  ];
+  for(const [w,n] of wordMap){ if(t.includes(w)) return n; }
+  const m = t.match(/\b([1-6])\b/);
+  return m ? Number(m[1]) : null;
+}
+
+function matchScheduleForGrade(rawGrade){
+  const st = detectStage(rawGrade);
+  const gn = detectGradeNum(rawGrade);
+  if(gn === null) return null;
+  if(st){
+    const exact = SCHEDULES.find(s => s.stage === st && s.gradeNum === gn);
+    if(exact) return exact;
+  }
+  const byExact = SCHEDULES.find(s => norm(s.gradeLabel) === norm(rawGrade) || norm(s.shortLabel) === norm(rawGrade));
+  if(byExact) return byExact;
+  if(gn >= 4 && gn <= 6) return SCHEDULES.find(s => s.stage === "primary" && s.gradeNum === gn) || null;
+  return null;
+}
+
+function gradesMatch(s,g,ps){
+  if(norm(s)===norm(g)) return true;
+  const a=detectGradeNum(s), b=detectGradeNum(g);
+  if(a===null||b===null||a!==b) return false;
+  const as=detectStage(s), bs=detectStage(ps||g);
+  return !as||!bs||as===bs;
+}
+function sectionsMatch(a,b){return normSection(a)===normSection(b)}
+
+function buildGradeBrowser(){
+  const groups = [
+    { key:"primary", label:"المرحلة الابتدائية (1 – 6)" },
+    { key:"middle", label:"المرحلة المتوسطة (1 – 3)" },
+    { key:"secondary", label:"المرحلة الثانوية — مسارات (1 – 3)" }
+  ];
+  const el = document.getElementById("gradeBrowser");
+  if(el){
+    el.innerHTML = groups.map(g => {
+      const items = SCHEDULES.filter(s => s.stage === g.key);
+      return `<div class="stage-group">
+        <div class="stage-label">${esc(g.label)}</div>
+        <div class="grade-chips">
+          ${items.map(s => `<button type="button" class="grade-chip" data-sid="${esc(s.id)}" onclick="selectScheduleById('${esc(s.id)}', false)">${esc(s.shortLabel)}</button>`).join("")}
+        </div>
+      </div>`;
+    }).join("");
+  }
+  const sel = document.getElementById("gradeSelect");
+  if(sel){
+    sel.innerHTML = SCHEDULES.map(s => `<option value="${esc(s.id)}">${esc(s.gradeLabel)}${s.track ? " ("+esc(s.track)+")" : ""}</option>`).join("");
+  }
+}
+
+function showMsg(text, type="error"){
+  const m = document.getElementById("message");
+  m.textContent = text;
+  m.className = "message show " + type;
+}
+function hideMsg(){
+  const m = document.getElementById("message");
+  m.textContent = "";
+  m.className = "message";
+}
+
+function parseStartDateTime(isoDate, fromTime){
+  const dm = String(isoDate||"").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if(!dm) return null;
+  const tm = toAsciiDigits(fromTime||"7:30").match(/(\d{1,2}):(\d{2})/);
+  const hh = tm ? Number(tm[1]) : 7;
+  const mm = tm ? Number(tm[2]) : 30;
+  return new Date(Number(dm[1]), Number(dm[2])-1, Number(dm[3]), hh, mm, 0);
+}
+
+function parseEndDateTime(isoDate, toTime){
+  const dm = String(isoDate||"").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if(!dm) return null;
+  const tm = toAsciiDigits(toTime||"9:30").match(/(\d{1,2}):(\d{2})/);
+  const hh = tm ? Number(tm[1]) : 9;
+  const mm = tm ? Number(tm[2]) : 30;
+  return new Date(Number(dm[1]), Number(dm[2])-1, Number(dm[3]), hh, mm, 0);
+}
+
+function localDayKey(d){
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+}
+
+function formatGregShort(isoDate){
+  const dm = String(isoDate||"").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  return dm ? `<bdi dir="ltr">${dm[3]}/${dm[2]}/${dm[1]}</bdi> م` : esc(isoDate);
+}
+
+function formatGregPlain(isoDate){
+  const dm = String(isoDate||"").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  return dm ? `${dm[3]}/${dm[2]}/${dm[1]} م` : String(isoDate||"");
+}
+
+function formatHijri(h){
+  const dm = String(h||"").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  return dm ? `<bdi dir="ltr">${dm[3]}/${dm[2]}/${dm[1]}</bdi> هـ` : esc(h);
+}
+
+function formatHijriPlain(h){
+  const dm = String(h||"").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  return dm ? `${dm[3]}/${dm[2]}/${dm[1]} هـ` : String(h||"");
+}
+
+function formatSubjectHtml(sub){
+  return esc(sub).replace(/(\d+-\d+)/g, '<bdi dir="ltr">$1</bdi>');
+}
+
+function countExamsArabic(n){
+  if(n === 1) return "مادة واحدة";
+  if(n === 2) return "مادتان";
+  if(n >= 3 && n <= 10) return `${n} مواد`;
+  return `${n} مادة`;
+}
+
+function getExamState(exam, nextIndex, idx){
+  const now = new Date();
+  const start = parseStartDateTime(exam.date, exam.from);
+  const end = parseEndDateTime(exam.date, exam.to);
+  if(end && now.getTime() > end.getTime()) return { key:"done", label:"انتهى" };
+  if(start && localDayKey(start) === localDayKey(now)) return { key:"today", label:"اليوم" };
+  if(idx === nextIndex) return { key:"next", label:"القادم" };
+  return { key:"upcoming", label:"قادم" };
+}
+
+function renderExamHero(schedule){
+  const hero = document.getElementById("examHero");
+  if(countdownTimer){ clearInterval(countdownTimer); countdownTimer=null; }
+  if(!schedule || !schedule.exams || !schedule.exams.length){
+    hero.style.display="none";
+    return;
+  }
+  const now = new Date();
+  const upcoming = schedule.exams.find(e => {
+    const end = parseEndDateTime(e.date, e.to);
+    return end && end.getTime() >= now.getTime();
+  }) || null;
+
+  hero.style.display = "flex";
+  if(!upcoming){
+    hero.innerHTML = `<div class="hero-info">
+      <div class="hero-kicker">حالة الجدول</div>
+      <h2 class="hero-title">${esc(schedule.gradeLabel)}</h2>
+      <p class="hero-sub">انتهت جميع اختبارات هذا الجدول · مع تمنياتنا للجميع بالتوفيق والنجاح</p>
+    </div>
+    <div class="countdown-wrap"><span class="status-hero-badge">اكتملت الاختبارات</span></div>`;
+    return;
+  }
+
+  const target = parseStartDateTime(upcoming.date, upcoming.from);
+  hero.innerHTML = `<div class="hero-info">
+    <div class="hero-kicker">الاختبار القادم · ${esc(upcoming.period === "الثانية" ? "الفترة الثانية" : "الفترة الأولى")}</div>
+    <h2 class="hero-title">${formatSubjectHtml(upcoming.subject)}</h2>
+    <p class="hero-sub">${esc(upcoming.day)} · ${formatHijri(upcoming.hijriDate)} · ${formatGregShort(upcoming.date)} · الساعة <bdi dir="ltr">${esc(upcoming.from)} – ${esc(upcoming.to)}</bdi></p>
+  </div>
+  <div class="countdown-wrap" id="countdownArea"></div>`;
+
+  const cd = document.getElementById("countdownArea");
+  function tick(){
+    const diff = target.getTime() - Date.now();
+    if(diff <= 0){
+      cd.innerHTML = `<span class="status-hero-badge">الاختبار جارٍ الآن / اليوم</span>`;
+      return;
+    }
+    const days = Math.floor(diff/86400000);
+    const hours = Math.floor(diff/3600000)%24;
+    const mins = Math.floor(diff/60000)%60;
+    const secs = Math.floor(diff/1000)%60;
+    cd.innerHTML = `<div class="countdown-label">المتبقي على بداية الاختبار</div>
+      <div class="countdown">
+        <div class="count-box"><span class="count-num">${days}</span><span class="count-unit">يوم</span></div>
+        <div class="count-box"><span class="count-num">${String(hours).padStart(2,"0")}</span><span class="count-unit">ساعة</span></div>
+        <div class="count-box"><span class="count-num">${String(mins).padStart(2,"0")}</span><span class="count-unit">دقيقة</span></div>
+        <div class="count-box"><span class="count-num">${String(secs).padStart(2,"0")}</span><span class="count-unit">ثانية</span></div>
+      </div>`;
+  }
+  tick();
+  countdownTimer = setInterval(tick, 1000);
+}
+
+function renderOfficialCard(schedule){
+  const wrap = document.getElementById("officialReportWrap");
+  if(!schedule){ wrap.innerHTML = ""; return; }
+
+  const now = new Date();
+  const nextIdx = schedule.exams.findIndex(e => {
+    const start = parseStartDateTime(e.date, e.from);
+    return start && start.getTime() > now.getTime();
+  });
+
+  const rowsHtml = schedule.exams.map((e, i) => {
+    const st = getExamState(e, nextIdx, i);
+    const isP2 = e.period === "الثانية";
+    return `<tr class="row-${st.key}">
+      <td><span class="exam-no">${i+1}</span></td>
+      <td class="day-txt">${esc(e.day)}</td>
+      <td>
+        <span class="date-hijri">${formatHijri(e.hijriDate)}</span>
+        <span class="date-greg">${formatGregShort(e.date)}</span>
+      </td>
+      <td class="subject-txt">${formatSubjectHtml(e.subject)}</td>
+      <td><span class="period-badge ${isP2 ? "p2" : ""}">${esc(e.period)}</span></td>
+      <td class="time-txt"><bdi dir="ltr">${esc(e.from)}</bdi></td>
+      <td class="time-txt"><bdi dir="ltr">${esc(e.to)}</bdi></td>
+      <td>${esc(e.duration)}</td>
+      <td class="hide-in-pdf hide-in-print"><span class="state-pill state-${st.key}">${esc(st.label)}</span></td>
+    </tr>`;
+  }).join("");
+
+  const studentLine = currentStudent && currentStudent.name
+    ? `<div style="margin-top:4px;font-size:11px;color:#edf7f3;font-weight:700">الطالب: ${esc(currentStudent.name)}${currentStudent.section ? " · الشعبة: " + esc(currentStudent.section) : ""}</div>`
+    : "";
+
+  const contactHtml = schedule.contact
+    ? `<div class="contact">هاتف: <bdi dir="ltr">${esc(schedule.contact.phone)}</bdi> · فاكس: <bdi dir="ltr">${esc(schedule.contact.fax)}</bdi><br><bdi dir="ltr">${esc(schedule.contact.email)}</bdi></div>`
+    : `<div class="contact">تاريخ الإصدار: <bdi dir="ltr">23/12/2026</bdi> م${schedule.formNo ? "<br>" + esc(schedule.formNo) : ""}</div>`;
+
+  const notesHtml = schedule.instructions.map((t, idx) =>
+    `<div class="rc-note-item"><span class="rc-note-num">${idx+1}</span><span>${esc(t)}</span></div>`
+  ).join("");
+
+  wrap.innerHTML = `<article class="report-card" id="officialReportCard">
+    <div class="rc-header">
+      <div class="rc-right">
+        الإدارة العامة للتعليم بالمنطقة الشرقية<br>
+        مكتب التعليم بغرب الدمام<br>
+        ${esc(schedule.schoolTitle)}<br>
+        شؤون الطلاب - الاختبارات
+      </div>
+      <div class="rc-center">
+        <img src="logo.jpeg" class="rc-logo" alt="شعار مدارس الفلاح">
+        <h2 class="rc-doc-title">${esc(META.title)}</h2>
+        <p class="rc-doc-sub">للعام الدراسي ${esc(META.yearHijri)}</p>
+      </div>
+      <div class="rc-left">
+        المملكة العربية السعودية<br>
+        وزارة التعليم<br>
+        ${esc(schedule.stageLabel)}
+      </div>
+    </div>
+
+    <div class="rc-grade-banner">
+      <strong>${esc(schedule.gradeLabel)}</strong>
+      ${schedule.track ? `<small>${esc(schedule.track)}</small>` : `<small>${esc(schedule.stageLabel)} · ${countExamsArabic(schedule.exams.length)}</small>`}
+      ${studentLine}
+    </div>
+
+    <div class="rc-meta-strip">
+      <div class="rc-meta-box"><span class="k">حضور الطالب</span><span class="v">${esc(schedule.attendanceTime)}</span></div>
+      <div class="rc-meta-box"><span class="k">بداية الاختبار</span><span class="v">${esc(schedule.examStartTime)}</span></div>
+      <div class="rc-meta-box"><span class="k">النقل المدرسي</span><span class="v">${esc(schedule.busTime)}</span></div>
+      <div class="rc-meta-box"><span class="k">عدد الاختبارات</span><span class="v">${countExamsArabic(schedule.exams.length)}</span></div>
+    </div>
+
+    <div class="table-wrap">
+      <table class="schedule">
+        <thead>
+          <tr>
+            <th>م</th>
+            <th>اليوم</th>
+            <th>التاريخ</th>
+            <th>المادة</th>
+            <th>الفترة</th>
+            <th>من</th>
+            <th>إلى</th>
+            <th>الزمن</th>
+            <th class="hide-in-pdf hide-in-print">الحالة</th>
+          </tr>
+        </thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+    </div>
+
+    <div class="rc-notes">
+      <h3>تعليمات عامة للطلاب وأولياء الأمور</h3>
+      <div class="rc-notes-list">${notesHtml}</div>
+    </div>
+
+    <div class="rc-sign">
+      <div class="principal">
+        <span style="color:#566e67;font-weight:700">يعتمد، مدير المدرسة: </span>
+        <strong>${esc(schedule.principalName)}</strong>
+      </div>
+      ${contactHtml}
+    </div>
+
+    <div class="rc-credit">بوابة ولي الأمر · نظام راصد · مدارس الفلاح الأهلية · <strong>تصميم محمد عامر أحمد</strong></div>
+  </article>`;
+}
+
+function selectScheduleById(id, fromDropdown){
+  const found = SCHEDULES.find(s => s.id === id);
+  if(!found) return;
+  currentSchedule = found;
+  document.querySelectorAll(".grade-chip").forEach(b => b.classList.toggle("active", b.dataset.sid === id));
+  const sel = document.getElementById("gradeSelect");
+  if(sel && !fromDropdown) sel.value = id;
+  document.getElementById("searchArea").style.display = "none";
+  document.getElementById("content").classList.add("show");
+  if(!currentStudent){
+    document.getElementById("studentBar").classList.remove("show");
+  }
+  renderExamHero(found);
+  renderOfficialCard(found);
+}
+
+function openBrowseHome(){
+  document.getElementById("searchArea").style.display = "block";
+  document.getElementById("content").classList.remove("show");
+  document.getElementById("studentBar").classList.remove("show");
+  window.scrollTo({ top:0, behavior:"smooth" });
+}
+
+function newSearch(){
+  currentStudent = null;
+  document.getElementById("identityInput").value = "";
+  hideMsg();
+  openBrowseHome();
+}
+
+async function loadExtraFirestoreSchedules(){
+  const extraEl = document.getElementById("extraSchedulesArea");
+  extraEl.innerHTML = "";
+  if(!db || !currentStudent || !currentStudent.grade) return;
+  try{
+    const snap = await db.collection("examSchedules").get();
+    const list = [];
+    snap.forEach(doc => {
+      const sch = doc.data() || {};
+      if(sch.visibleToParent === false) return;
+      const days = Array.isArray(sch.days) ? sch.days : [];
+      days.forEach(d => {
+        if(gradesMatch(currentStudent.grade, d.grade, d.grade) && (!currentStudent.section || !d.section || sectionsMatch(currentStudent.section, d.section))){
+          list.push({ name: sch.name || "جدول اختبارات إضافي", subject: d.subjectName || d.subject || "-", day: d.day || "-", date: d.date || "-" });
+        }
+      });
+    });
+    if(!list.length) return;
+    const rows = list.map((x,i) => `<tr><td><span class="exam-no">${i+1}</span></td><td class="day-txt">${esc(x.day)}</td><td><bdi dir="ltr">${esc(x.date)}</bdi></td><td class="subject-txt">${esc(x.subject)}</td></tr>`).join("");
+    extraEl.innerHTML = `<h3 class="extra-title">جداول إضافية منشورة من إدارة المدرسة</h3>
+      <div class="table-wrap"><table class="schedule"><thead><tr><th>م</th><th>اليوم</th><th>التاريخ</th><th>المادة</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  }catch(e){
+    console.warn("[ExamSchedule] Extra Firestore schedules unavailable (using official static schedules):", e?.message || e);
+  }
+}
+
+async function searchStudent(){
+  hideMsg();
+  const id = cleanDigits(document.getElementById("identityInput").value);
+  if(!id){ showMsg("فضلاً أدخل رقم هوية الطالب (أرقام فقط)."); return; }
+
+  const btn = document.getElementById("searchBtn");
+  btn.disabled = true; btn.textContent = "جاري البحث...";
+
+  try{
+    // 1) Try instant match from existing student SSO session (zero Firestore read!)
+    let studentData = null;
+    try{
+      const raw = localStorage.getItem("rased.student.session.v1");
+      if(raw){
+        const s = JSON.parse(raw);
+        const sCode = cleanDigits(s?.code || "");
+        const sLogin = cleanDigits(s?.loginCode || "");
+        if(s && s.expiresAt > Date.now() && (sCode === id || sLogin === id) && s.grade){
+          studentData = { code: s.code || id, name: s.name || "طالب", grade: s.grade, section: s.section || "" };
+        }
+      }
+    }catch{}
+
+    // 2) Otherwise query Firestore `students`
+    if(!studentData && db){
+      let doc = await db.collection("students").doc(id).get();
+      if(!doc.exists){
+        const q = await db.collection("students").where("code","==",id).limit(1).get();
+        if(!q.empty) doc = q.docs[0];
+      }
+      if(doc.exists){
+        const data = doc.data() || {};
+        studentData = { ...data, code: data.code || doc.id };
+      }
+    }
+
+    if(!studentData){
+      showMsg("لم يتم العثور على طالب بهذا الرقم. يمكنك أيضًا اختيار الصف مباشرة من القائمة المقابلة.");
+      return;
+    }
+
+    currentStudent = studentData;
+    document.getElementById("studentName").textContent = studentData.name || "—";
+    document.getElementById("studentGrade").textContent = studentData.grade || "—";
+    document.getElementById("studentSection").textContent = studentData.section || "—";
+    document.getElementById("studentBar").classList.add("show");
+
+    const matched = matchScheduleForGrade(studentData.grade);
+    if(matched){
+      selectScheduleById(matched.id, false);
+    }else{
+      showMsg("تم العثور على الطالب لكن لم يتطابق مسمى الصف تلقائيًا — اختر الصف من القائمة المقابلة.", "info");
+      return;
+    }
+    loadExtraFirestoreSchedules();
+  }catch(e){
+    console.error(e);
+    showMsg("تعذر الاتصال بقاعدة بيانات الطلاب حاليًا — يمكنك اختيار صف ابنك مباشرة من قائمة الصفوف.");
+  }finally{
+    btn.disabled = false; btn.textContent = "عرض جدول الاختبارات";
+  }
+}
+
+/* Official Poster Modal */
+function openPosterModal(){
+  if(!currentSchedule) return;
+  document.getElementById("posterModalTitle").textContent = `البطاقة الرسمية · ${currentSchedule.gradeLabel}`;
+  document.getElementById("posterModalImg").src = currentSchedule.posterUrl;
+  const dl = document.getElementById("posterDownloadLink");
+  dl.href = currentSchedule.posterUrl;
+  dl.download = `جدول-اختبارات-${currentSchedule.id}.jpeg`;
+  document.getElementById("posterModal").classList.add("open");
+}
+function closePosterModal(){
+  document.getElementById("posterModal").classList.remove("open");
+}
+
+/* Print Pure B&W */
+function printSchedule(){
+  if(!currentSchedule){
+    showMsg("اختر الصف أولاً ثم اضغط طباعة.");
+    return;
+  }
+  window.print();
+}
+
+/* Color Single-Page A4 PDF */
+async function downloadSchedulePdf(){
+  if(!currentSchedule) return;
+  const srcCard = document.getElementById("officialReportCard");
+  if(!srcCard) return;
+  if(typeof html2canvas !== "function" || !window.jspdf?.jsPDF){
+    alert("جاري تحميل مكتبة PDF، انتظر ثانيتين وأعد المحاولة.");
+    return;
+  }
+  const btn = document.getElementById("pdfBtn");
+  const oldTxt = btn.textContent;
+  btn.disabled = true; btn.textContent = "جاري تجهيز PDF...";
+
+  const stage = document.createElement("div");
+  stage.className = "pdf-stage";
+  const clone = srcCard.cloneNode(true);
+  stage.appendChild(clone);
+  document.body.appendChild(stage);
+
+  try{
+    if(document.fonts && document.fonts.ready) await document.fonts.ready;
+    const canvas = await html2canvas(clone, {
+      scale: 2,
+      backgroundColor: "#ffffff",
+      useCORS: true,
+      scrollX: 0,
+      scrollY: 0
+    });
+    const imgData = canvas.toDataURL("image/jpeg", 0.94);
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF({ orientation:"portrait", unit:"mm", format:"a4" });
+    const pw = 210, ph = 297, margin = 8;
+    const maxW = pw - margin*2, maxH = ph - margin*2;
+    let w = maxW;
+    let h = (canvas.height * w) / canvas.width;
+    if(h > maxH){
+      h = maxH;
+      w = (canvas.width * h) / canvas.height;
+    }
+    const x = (pw - w) / 2;
+    const y = margin;
+    pdf.addImage(imgData, "JPEG", x, y, w, h);
+    const fname = `جدول-اختبارات-${currentSchedule.shortLabel.replace(/\s+/g,"-")}-1448.pdf`;
+    pdf.save(fname);
+  }catch(e){
+    console.error(e);
+    alert("تعذر إنشاء ملف PDF. يمكنك استخدام زر الطباعة أو تحميل البطاقة الرسمية.");
+  }finally{
+    stage.remove();
+    btn.disabled = false; btn.textContent = oldTxt;
+  }
+}
+
+/* WhatsApp Share */
+function shareWhatsApp(){
+  if(!currentSchedule) return;
+  const lines = [
+    `*${META.title} (${META.yearHijri})*`,
+    `مدارس الفلاح الأهلية · *${currentSchedule.gradeLabel}*`,
+    currentSchedule.track ? `(${currentSchedule.track})` : "",
+    "",
+    ...currentSchedule.exams.map((e,i) => `${i+1}. *${e.day}* (${formatHijriPlain(e.hijriDate)} / ${formatGregPlain(e.date)}) — *${e.subject}* (${e.period}: ${e.from}–${e.to})`),
+    "",
+    `حضور الطالب: ${currentSchedule.attendanceTime} | النقل المدرسي: ${currentSchedule.busTime}`,
+    `مع تمنياتنا لأبنائنا بالتوفيق والنجاح.`
+  ].filter(Boolean);
+  window.open("https://wa.me/?text=" + encodeURIComponent(lines.join("\n")), "_blank", "noopener");
+}
+
+/* Calendar .ics Download */
+function downloadCalendarIcs(){
+  if(!currentSchedule) return;
+  const pad = n => String(n).padStart(2,"0");
+  const fmt = d => `${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}T${pad(d.getHours())}${pad(d.getMinutes())}00`;
+  const nowStr = fmt(new Date());
+  const events = currentSchedule.exams.map((e,i) => {
+    const s = parseStartDateTime(e.date, e.from);
+    const en = parseEndDateTime(e.date, e.to);
+    if(!s || !en) return "";
+    return [
+      "BEGIN:VEVENT",
+      `UID:alfalah-${currentSchedule.id}-${i+1}@rasededu.online`,
+      `DTSTAMP:${nowStr}`,
+      `DTSTART:${fmt(s)}`,
+      `DTEND:${fmt(en)}`,
+      `SUMMARY:اختبار ${e.subject} (${currentSchedule.shortLabel})`,
+      `DESCRIPTION:${META.title} - ${currentSchedule.gradeLabel} - الفترة ${e.period}`,
+      `LOCATION:${currentSchedule.schoolTitle}`,
+      "BEGIN:VALARM",
+      "TRIGGER:-PT60M",
+      "ACTION:DISPLAY",
+      `DESCRIPTION:تذكير: اختبار ${e.subject} بعد ساعة`,
+      "END:VALARM",
+      "END:VEVENT"
+    ].join("\r\n");
+  }).filter(Boolean);
+
+  const ics = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//AlFalah Schools//Rased//AR","CALSCALE:GREGORIAN",...events,"END:VCALENDAR"].join("\r\n");
+  const blob = new Blob([ics], { type:"text/calendar;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `اختبارات-${currentSchedule.id}-1448.ics`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+}
+
+/* Init */
+buildGradeBrowser();
+document.getElementById("identityInput").addEventListener("keydown", e => { if(e.key === "Enter") searchStudent(); });
+
+// Optional URL query ?grade=g1-primary for direct sharing links!
+(function(){
+  const gp = new URLSearchParams(location.search).get("grade");
+  if(gp && SCHEDULES.some(s => s.id === gp)){
+    selectScheduleById(gp, false);
+  }
+})();
+</script>
+
+<script src="rased-student-sso.js?v=20261127-logout-1"></script>
 <script>
 (function(){
   try{
+    if(new URLSearchParams(location.search).get("grade")) return;
     const raw=localStorage.getItem("rased.student.session.v1");
-    if(!raw)return;
+    if(!raw) return;
     const s=JSON.parse(raw);
-    if(!s||!s.code||!s.expiresAt||Number(s.expiresAt)<=Date.now())return;
+    if(!s||!s.code||!s.expiresAt||Number(s.expiresAt)<=Date.now()) return;
     const v=String(s.loginCode||s.code||"").trim();
-    if(!v)return;
+    if(!v) return;
     const run=()=>{
       const el=document.getElementById("identityInput");
-      if(!el||typeof window["searchStudent"]!=="function")return false;
+      if(!el||typeof window["searchStudent"]!=="function") return false;
       el.value=v;
       el.dispatchEvent(new Event("input",{bubbles:true}));
       el.dispatchEvent(new Event("change",{bubbles:true}));
@@ -203,15 +977,20 @@ document.getElementById("identityInput").addEventListener("keydown",e=>{if(e.key
     };
     if(!run()){
       let n=0;
-      const t=setInterval(()=>{
-        n++;
-        if(run()||n>30)clearInterval(t);
-      },150);
+      const t=setInterval(()=>{ n++; if(run()||n>30) clearInterval(t); },150);
     }
   }catch(e){console.error("[Rased Student Auto Login]",e)}
 })();
 </script>
 
-
+<!-- alfalah-designer-credit:start -->
+<style id="alfalah-designer-credit-style">
+#alfalah-designer-credit{display:none!important;position:fixed;bottom:10px;left:12px;z-index:2147482000;padding:5px 12px;border-radius:999px;border:1px solid rgba(201,151,44,.4);background:rgba(255,255,255,.94);color:#004c3f;font:700 11px Tajawal,Tahoma,Arial,sans-serif;direction:rtl;text-align:center;box-shadow:0 2px 8px rgba(0,42,34,.08);pointer-events:none}
+@media print {
+ #alfalah-designer-credit{display:block!important;position:fixed!important;bottom:0!important;left:0!important;right:0!important;z-index:2147482000!important;background:white!important;color:#333!important;box-shadow:none!important;border-top:1px solid #bbb!important;border-radius:0!important;text-align:center!important;font:600 9pt Tahoma,Arial,sans-serif!important;padding:3px!important}
+}
+</style>
+<div id="alfalah-designer-credit" aria-label="تصميم محمد عامر أحمد">تصميم محمد عامر أحمد</div>
+<!-- alfalah-designer-credit:end -->
 </body>
 </html>
