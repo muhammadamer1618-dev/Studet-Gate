@@ -1237,15 +1237,18 @@ function renderParentProgress(){
 }
 
 const RASED_TEST_CATEGORIES={
-    period1_mid:{label:"اختبارات منتصف الفترة الأولى",icon:"📝",order:1},
-    period1:{label:"اختبارات الفترة الأولى",icon:"🥇",order:2},
-    period2_mid:{label:"اختبارات منتصف الفترة الثانية",icon:"📝",order:3},
-    period2:{label:"اختبارات الفترة الثانية",icon:"🥈",order:4},
-    diagnostic:{label:"الاختبارات التشخيصية",icon:"🧭",order:5},
-    unit:{label:"اختبارات الوحدات",icon:"📘",order:6},
-    short:{label:"الاختبارات القصيرة والعادية",icon:"✏️",order:7},
-    final:{label:"الاختبارات النهائية",icon:"🏁",order:8},
-    other:{label:"اختبارات أخرى",icon:"📄",order:9}
+    period1_mid:{label:"منتصف الفترة الأولى",icon:"📝",order:1},
+    period1_end:{label:"نهاية الفترة الأولى",icon:"🏁",order:2},
+    period1:{label:"اختبار الفترة الأولى",icon:"🥇",order:3},
+    period2_mid:{label:"منتصف الفترة الثانية",icon:"📝",order:4},
+    period2_end:{label:"نهاية الفترة الثانية",icon:"🏁",order:5},
+    period2:{label:"اختبار الفترة الثانية",icon:"🥈",order:6},
+    unit:{label:"اختبار وحدة",icon:"📘",order:7},
+    diagnostic:{label:"اختبار تشخيصي",icon:"🧭",order:8},
+    periodic:{label:"اختبار دوري",icon:"🗓️",order:9},
+    short:{label:"الاختبارات القصيرة والعادية",icon:"✏️",order:10},
+    final:{label:"الاختبارات النهائية",icon:"🏆",order:11},
+    other:{label:"اختبارات أخرى",icon:"📄",order:12}
 };
 
 function normalizeResultCategory(value){
@@ -1256,8 +1259,9 @@ function normalizeResultCategory(value){
 function resolveResultCategory(result){
     const base=normalizeResultCategory(result?.examCategory);
     const title=String(result?.testName||"").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").trim();
-    if((base==="period1"||base==="period2") && title.includes("منتصف")){
-        return base+"_mid";
+    if(base==="period1"||base==="period2"){
+        if(title.includes("منتصف"))return base+"_mid";
+        if(title.includes("نهايه"))return base+"_end";
     }
     return base;
 }
@@ -1366,7 +1370,7 @@ function buildPeriodSummary(category){
 }
 
 function buildPeriodSummaries(){
-    const html=["period1_mid","period1","period2_mid","period2"].map(c=>buildPeriodSummary(c)).filter(Boolean).join("");
+    const html=["period1_mid","period1_end","period1","period2_mid","period2_end","period2"].map(c=>buildPeriodSummary(c)).filter(Boolean).join("");
     if(html)return `<div class="periods-grid">${html}</div>`;
     return `<div class="period-empty">لا توجد حاليًا نتائج مصنفة ضمن اختبارات الفترات. عند تصنيف الاختبارات من لوحة الإدارة ستظهر هنا درجة الطالب ونسبته في كل فترة بشكل مستقل.</div>`;
 }
@@ -1952,7 +1956,7 @@ function renderResults(){
 
                 ${summaryCard(
                     "الفترات المتاحة",
-                    ["period1_mid","period1","period2_mid","period2"].filter(category=>
+                    ["period1_mid","period1_end","period1","period2_mid","period2_end","period2"].filter(category=>
                         currentResults.some(r=>
                             resolveResultCategory(r)===category
                         )
